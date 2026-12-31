@@ -6,7 +6,7 @@ import { GoogleLogin } from "@react-oauth/google";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import LoadingButton from "@/components/ui/LoadingButton";
 import { useLanguage } from "@/providers/LanguageProvider";
-
+//
 export interface LoginViewProps {
   email: string;
   password: string;
