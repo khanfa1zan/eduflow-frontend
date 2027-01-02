@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { UserCheck, Users, UserX, Pencil } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
+import { UserCheck, Users, UserX, Pencil, Search } from "lucide-react";
 import { ApiError, apiRequest } from "@/lib/api/api-client";
 import AttendanceDatePicker, {
   SUNDAY_HOLIDAY_MESSAGE,
@@ -11,6 +12,7 @@ import {
   LoadingReveal,
   TableSkeleton,
 } from "@/components/ui/Skeleton";
+import { formatDressCodeIssue } from "@/lib/constants/dressCode";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useToast } from "@/providers/ToastProvider";
 import EditAttendanceModal, {
@@ -54,6 +56,7 @@ interface AttendanceRecord {
 interface ViewAttendanceProps {
   batchId: number;
   batchName?: string;
+  variant?: "default" | "superAdmin";
 }
 
 interface BatchDetailsResponse {
@@ -135,10 +138,12 @@ function getErrorMessage(error: unknown): string {
 export default function ViewAttendance({
   batchId,
   batchName,
+  variant = "default",
 }: ViewAttendanceProps) {
-  const { language, t } = useLanguage();
+  const isSuperAdmin = variant === "superAdmin";
+  const { t } = useLanguage();
   const { showToast } = useToast();
-  const locale = language === "ur" ? "ur-PK" : "en-IN";
+  const locale = "en-IN";
 
   const [fetchedBatchName, setFetchedBatchName] = useState<string>("");
 
@@ -373,13 +378,21 @@ export default function ViewAttendance({
   };
 
   return (
-    <section className="space-y-5">
+    <section className={isSuperAdmin ? "font-body space-y-5" : "space-y-5"}>
       <div>
-        <h2 className="text-lg font-semibold text-text">
+        <h2
+          className={
+            isSuperAdmin
+              ? "font-heading text-[20px] font-semibold leading-snug tracking-tight text-text-primary"
+              : "text-lg font-semibold text-text"
+          }
+        >
           {t.attendancePage.recordsTitle}
         </h2>
         {resolvedBatchName && (
-          <p className="mt-1 text-sm text-text-muted">{resolvedBatchName}</p>
+          <p className="mt-1 text-[14px] font-normal text-text-muted">
+            {resolvedBatchName}
+          </p>
         )}
       </div>
 
@@ -398,7 +411,13 @@ export default function ViewAttendance({
       </div>
 
       {/* Date Filters */}
-      <div className="grid grid-cols-4 gap-2">
+      <div
+        className={
+          isSuperAdmin
+            ? "ui-segment-track grid grid-cols-4 gap-1 rounded-xl p-1"
+            : "grid grid-cols-4 gap-2"
+        }
+      >
         {(
           [
             ["TODAY", t.attendancePage.filterToday],
@@ -410,10 +429,15 @@ export default function ViewAttendance({
           <button
             key={value}
             onClick={() => handleFilterChange(value)}
-            className={`rounded-lg px-2 py-3 text-xs font-medium transition sm:text-sm ${filter === value
-              ? "bg-primary text-white shadow-sm"
-              : "bg-surface-muted text-text-muted"
-              }`}
+            className={`rounded-lg px-2 py-2.5 text-xs font-medium transition sm:text-sm ${
+              isSuperAdmin
+                ? filter === value
+                  ? "ui-segment-active font-semibold text-primary"
+                  : "text-text-muted hover:text-text-primary"
+                : filter === value
+                  ? "bg-primary text-white shadow-sm"
+                  : "bg-surface-muted text-text-muted"
+            }`}
           >
             {label}
           </button>
@@ -453,59 +477,148 @@ export default function ViewAttendance({
 
       {/* TODAY: summary stats */}
       {filter === "TODAY" && (
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-4">
-            <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+          <div
+            className={
+              isSuperAdmin
+                ? "att-glass-neutral rounded-2xl p-3.5 sm:p-5"
+                : "rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-4"
+            }
+          >
+            <div className="flex items-start justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted sm:text-xs">
                 {t.attendancePage.totalStudentsMetric}
               </p>
-              <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex">
-                <Users size={16} />
+              <span
+                className={
+                  isSuperAdmin
+                    ? "hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/15 bg-white/80 text-text-secondary sm:flex"
+                    : "hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex"
+                }
+              >
+                <Users size={16} strokeWidth={1.9} />
               </span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary sm:text-3xl">
+            <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-text-primary sm:text-3xl">
               {totalBatchStudents}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 shadow-sm sm:p-4">
-            <div className="flex items-center justify-between gap-2">
+          <div
+            className={
+              isSuperAdmin
+                ? "att-glass-present rounded-2xl p-3.5 sm:p-5"
+                : "rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 shadow-sm sm:p-4"
+            }
+          >
+            <div className="flex items-start justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-dark sm:text-xs">
                 {t.attendancePage.presentMetric}
               </p>
-              <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary sm:flex">
-                <UserCheck size={16} />
+              <span
+                className={
+                  isSuperAdmin
+                    ? "hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/12 text-primary sm:flex"
+                    : "hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary sm:flex"
+                }
+              >
+                <UserCheck size={16} strokeWidth={1.9} />
               </span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-primary sm:text-3xl">
+            <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-primary sm:text-3xl">
               {totalPresent}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3.5 shadow-sm sm:p-4">
-            <div className="flex items-center justify-between gap-2">
+          <div
+            className={
+              isSuperAdmin
+                ? "att-glass-absent rounded-2xl p-3.5 sm:p-5"
+                : "rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3.5 shadow-sm sm:p-4"
+            }
+          >
+            <div className="flex items-start justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700 sm:text-xs">
                 {t.attendancePage.absentMetric}
               </p>
-              <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 sm:flex">
-                <UserX size={16} />
+              <span
+                className={
+                  isSuperAdmin
+                    ? "hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/15 bg-rose-500/10 text-rose-600 sm:flex"
+                    : "hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 sm:flex"
+                }
+              >
+                <UserX size={16} strokeWidth={1.9} />
               </span>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-rose-600 sm:text-3xl">
+            <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-rose-700 sm:text-3xl">
               {totalAbsent}
             </p>
           </div>
         </div>
       )}
 
-      {/* Search — full width, no status dropdown */}
-      <input
-        type="text"
-        placeholder={t.attendancePage.searchStudentPlaceholder}
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-      />
+      {/* Search bar + Mark / Edit Attendance action */}
+      {isSuperAdmin ? (
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <div className="relative w-full lg:flex-1 lg:min-w-0">
+            <Search
+              size={16}
+              className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+            />
+            <input
+              type="text"
+              placeholder={t.attendancePage.searchStudentPlaceholder}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="ui-input h-11 w-full rounded-xl pe-4 ps-10 text-[14px] font-normal placeholder:text-text-muted/75"
+            />
+          </div>
+
+          {!isSunday(fromDate) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (filter === "TODAY") {
+                  void openEditModal(fromDate);
+                } else {
+                  const latestRecorded = [...dates]
+                    .reverse()
+                    .find(
+                      (d) =>
+                        !isSunday(d) &&
+                        d <= todayIso &&
+                        records.some((r) => r.date === d),
+                    );
+                  const latestValid =
+                    latestRecorded ??
+                    [...dates]
+                      .reverse()
+                      .find((d) => !isSunday(d) && d <= todayIso);
+                  if (latestValid) void openEditModal(latestValid);
+                }
+              }}
+              disabled={loadingEdit || (filter !== "TODAY" && !hasEditableDates)}
+              className="att-glass-action-btn flex h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 lg:w-[28%] lg:min-w-[230px]"
+            >
+              {loadingEdit ? (
+                <span className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              ) : (
+                <Pencil size={15} />
+              )}
+              Mark / Edit Attendance
+            </button>
+          )}
+        </div>
+      ) : (
+        <input
+          type="text"
+          placeholder={t.attendancePage.searchStudentPlaceholder}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+        />
+      )}
 
       {/* Attendance Records */}
       {loading ? (
@@ -531,24 +644,29 @@ export default function ViewAttendance({
         </div>
       ) : filter === "TODAY" ? (
         <>
-          {/* TODAY: Edit / Mark button available on non-Sunday even if no records yet */}
-          {!isSunday(fromDate) ? (
-            <button
-              type="button"
-              onClick={() => void openEditModal(fromDate)}
-              disabled={loadingEdit}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary-light/60 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loadingEdit ? (
-                <span className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              ) : (
-                <Pencil size={15} />
-              )}
-              {filteredRecords.length > 0
-                ? t.attendancePage.editAttendance
-                : "Mark / Edit Attendance"}
-            </button>
-          ) : (
+          {!isSuperAdmin &&
+            (!isSunday(fromDate) ? (
+              <button
+                type="button"
+                onClick={() => void openEditModal(fromDate)}
+                disabled={loadingEdit}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary-light/60 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loadingEdit ? (
+                  <span className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                ) : (
+                  <Pencil size={15} />
+                )}
+                {filteredRecords.length > 0
+                  ? t.attendancePage.editAttendance
+                  : "Mark / Edit Attendance"}
+              </button>
+            ) : (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+                {SUNDAY_HOLIDAY_MESSAGE}
+              </div>
+            ))}
+          {isSuperAdmin && isSunday(fromDate) && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-800">
               {SUNDAY_HOLIDAY_MESSAGE}
             </div>
@@ -575,7 +693,9 @@ export default function ViewAttendance({
                     {record.uniformIssues.length > 0 && (
                       <p className="mt-2 text-xs text-text-muted">
                         {t.attendancePage.uniformIssuesPrefix}{" "}
-                        {record.uniformIssues.join(", ")}
+                        {record.uniformIssues
+                          .map(formatDressCodeIssue)
+                          .join(", ")}
                       </p>
                     )}
                     <p className="mt-1 text-xs text-text-muted">
@@ -599,7 +719,7 @@ export default function ViewAttendance({
         </>
       ) : matrixRows.length === 0 ? (
         <div className="space-y-3">
-          {hasEditableDates && (
+          {!isSuperAdmin && hasEditableDates && (
             <button
               type="button"
               onClick={() => {
@@ -637,7 +757,7 @@ export default function ViewAttendance({
                 </p>
               </div>
 
-              {hasEditableDates && (
+              {!isSuperAdmin && hasEditableDates && (
                 <button
                   type="button"
                   onClick={() => {
@@ -681,7 +801,7 @@ export default function ViewAttendance({
                       return (
                         <th
                           key={date}
-                          className="min-w-[55px] border-b border-border px-2 py-3 text-center"
+                          className="min-w-[55px] border-b border-border px-2 py-3 text-left"
                         >
                           <span className="block text-xs font-semibold text-text">
                             {currentDate.getDate()}
@@ -714,15 +834,15 @@ export default function ViewAttendance({
                             className="border-b border-border px-2 py-3 text-center"
                           >
                             {isSunday(date) ? (
-                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600">
+                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600">
                                 H
                               </span>
                             ) : status === "PRESENT" ? (
-                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
+                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-xs font-semibold text-green-700">
                                 P
                               </span>
                             ) : status === "ABSENT" ? (
-                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-700">
+                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-100 text-xs font-semibold text-red-700">
                                 A
                               </span>
                             ) : (
@@ -756,8 +876,11 @@ export default function ViewAttendance({
       )}
 
       {/* Edit Attendance Modal */}
+      {/* Edit Attendance Modal */}
+      <AnimatePresence>
       {editModalOpen && (
         <EditAttendanceModal
+          key="view-attendance-edit-modal"
           batchId={batchId}
           date={editDate}
           students={editStudents}
@@ -769,6 +892,7 @@ export default function ViewAttendance({
           }}
         />
       )}
+      </AnimatePresence>
     </section>
   );
 }

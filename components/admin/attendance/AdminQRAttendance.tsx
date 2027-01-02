@@ -72,8 +72,9 @@ function getQRError(error: unknown): QRErrorInfo {
   }
   if (message.includes("does not belong to selected batch")) {
     return {
-      title: "Wrong Batch",
-      description: "This student does not belong to the currently selected batch.",
+      title: "Wrong Course Batch",
+      description:
+        "This student does not belong to the currently selected course batch.",
     };
   }
   if (message.includes("unauthorized") || message.includes("401")) {

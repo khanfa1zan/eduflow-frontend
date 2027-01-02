@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Clock,
@@ -61,21 +61,18 @@ function getTeacherInitials(fullName: string): string {
     .toUpperCase();
 }
 
-function formatTime(time: string, language: string) {
+function formatTime(time: string) {
   const [hours, minutes] = time.split(":").map(Number);
 
-  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(
-    language === "ur" ? "ur-PK" : "en-IN",
-    {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    },
-  );
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
 export default function SuperAdminBatchesScreen() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [batches, setBatches] = useState<Batch[]>([]);
@@ -170,49 +167,49 @@ export default function SuperAdminBatchesScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <main className="fix space-y-5 py-4">
-        <section className="flex items-center justify-between gap-3">
+    <div className="min-h-screen">
+      <main className="fix space-y-5 py-6">
+        <section className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[16px] font-bold text-text-primary">
+            <h1 className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
               {t.batchesPage.title}
             </h1>
-            {/* <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-1 text-xs text-text-muted sm:text-sm">
               {t.batchesPage.subtitle}
-            </p> */}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="shrink-0 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+            className="ui-btn-primary shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold"
           >
             {t.batchesPage.createBatch}
           </button>
         </section>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-surface p-3 shadow-sm">
-            <p className="text-xs text-text-muted">
+        <div className="grid grid-cols-2 gap-3.5">
+          <div className="ui-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-text-muted">
               {t.batchesPage.totalBatches}
             </p>
             {loading && batches.length === 0 ? (
               <Skeleton className="mt-1.5 h-7 w-12" />
             ) : (
-              <p className="mt-1 text-xl font-bold text-text-primary">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-text-primary">
                 {batches.length}
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-3 shadow-sm">
-            <p className="text-xs text-text-muted">
+          <div className="ui-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-text-muted">
               {t.batchesPage.activeBatches}
             </p>
             {loading && batches.length === 0 ? (
               <Skeleton className="mt-1.5 h-7 w-12" />
             ) : (
-              <p className="mt-1 text-xl font-bold text-primary">
+              <p className="mt-1.5 text-2xl font-bold tabular-nums text-primary">
                 {batches.filter((batch) => batch.isActive).length}
               </p>
             )}
@@ -224,7 +221,7 @@ export default function SuperAdminBatchesScreen() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t.batchesPage.searchPlaceholder}
-          className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-text-primary outline-none focus:border-primary"
+          className="ui-input h-12 w-full rounded-xl px-4 text-sm text-text-primary placeholder:text-text-muted/75"
         />
 
         {error && (
@@ -248,14 +245,14 @@ export default function SuperAdminBatchesScreen() {
           </LoadingReveal>
         ) : (
           <LoadingReveal>
-            <section className="space-y-3.5">
+            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredBatches.map((batch, index) => (
                 <motion.article
                   key={batch.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
-                  className="rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:border-primary/35"
+                  className="ui-card ui-card-hover flex flex-col justify-between rounded-2xl p-4"
                 >
                   {/* Batch Card Header */}
                   <div className="flex items-start justify-between gap-3">
@@ -271,8 +268,8 @@ export default function SuperAdminBatchesScreen() {
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-text-muted">
                           <Clock size={12} className="shrink-0 text-primary" />
                           <span dir="ltr">
-                            {formatTime(batch.startTime, language)} –{" "}
-                            {formatTime(batch.endTime, language)}
+                            {formatTime(batch.startTime)} –{" "}
+                            {formatTime(batch.endTime)}
                           </span>
                         </p>
                       </div>
@@ -359,7 +356,7 @@ export default function SuperAdminBatchesScreen() {
                       className="inline-flex items-center gap-1 rounded-lg bg-primary-light/70 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary-light"
                     >
                       {t.batchesPage.manageBatch}
-                      <ArrowUpRight size={13} className="rtl:-scale-x-100" />
+                      <ArrowUpRight size={13} />
                     </Link>
 
                     <div className="flex items-center gap-1.5">
@@ -392,28 +389,39 @@ export default function SuperAdminBatchesScreen() {
       </main>
 
       {/* CREATE BATCH MODAL */}
+      <AnimatePresence>
       {showCreateModal && (
         <CreateBatchModal
+          key="create-batch-modal"
           onClose={() => setShowCreateModal(false)}
           onCreated={fetchBatches}
         />
       )}
+      </AnimatePresence>
 
       {/* EDIT BATCH MODAL */}
+      <AnimatePresence>
       {showEditModal && editingBatch && (
         <EditBatchModal
+          key={`edit-batch-${editingBatch.id}`}
           batch={editingBatch}
           onClose={closeEditModal}
           onUpdated={fetchBatches}
         />
       )}
+      </AnimatePresence>
 
       {/* DELETE BATCH MODAL */}
-      <DeleteBatchModal
-        batch={batchToDelete}
-        onClose={() => setBatchToDelete(null)}
-        onConfirm={deleteBatch}
-      />
+      <AnimatePresence>
+      {batchToDelete && (
+        <DeleteBatchModal
+          key={`delete-batch-${batchToDelete.id}`}
+          batch={batchToDelete}
+          onClose={() => setBatchToDelete(null)}
+          onConfirm={deleteBatch}
+        />
+      )}
+      </AnimatePresence>
     </div>
   );
 }

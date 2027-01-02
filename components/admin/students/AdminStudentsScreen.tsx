@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import {
   DashboardSkeleton,
@@ -249,7 +250,7 @@ export default function AdminStudentsScreen() {
     onProgress?: (statusText: string) => void,
   ) {
     if (selectedBatchId === null) {
-      throw new Error("Please select a batch first.");
+      throw new Error("Please select a course batch first.");
     }
 
     let pending = pendingStudentRef.current;
@@ -257,7 +258,7 @@ export default function AdminStudentsScreen() {
     if (pending) {
       if (pending.batchId !== selectedBatchId) {
         throw new Error(
-          "Please select the original batch to complete this student registration.",
+          "Please select the original course batch to complete this student registration.",
         );
       }
 
@@ -375,7 +376,7 @@ export default function AdminStudentsScreen() {
   // Edit student
   async function handleEditStudent(updated: Student): Promise<void> {
     if (selectedBatchId === null) {
-      throw new Error("Please select a batch first.");
+      throw new Error("Please select a course batch first.");
     }
 
     setError("");
@@ -473,44 +474,26 @@ export default function AdminStudentsScreen() {
 
   return (
     <section className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold">
+      <div className="border-b border-border/80 pb-4">
+        <p className="text-[12px] font-medium uppercase tracking-wider text-primary">
+          Admin Portal
+        </p>
+        <h1 className="font-heading mt-1 text-[26px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[30px]">
           {selectedBatch
             ? `${selectedBatch.batchName} ${t.studentsPage.studentsHeadingSuffix}`
             : t.studentsPage.title}
+          {selectedBatchId !== null && !loadingStudents && (
+            <span className="tabular-nums font-medium text-primary">
+              {" "}
+              : {students.length}
+            </span>
+          )}
         </h1>
       </div>
 
-      {/* Batch selector */}
-      {!loadingBatches && batches.length > 0 && (
-        <div className="space-y-2">
-          <label htmlFor="admin-student-batch" className="text-sm font-medium">
-            {t.common.selectBatch}
-          </label>
-
-          <select
-            id="admin-student-batch"
-            value={selectedBatchId ?? ""}
-            onChange={(e) => {
-              const id = Number(e.target.value);
-              setSelectedBatchId(id);
-              router.replace(`/admin/students?batchId=${id}`);
-            }}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-          >
-            {batches.map((batch) => (
-              <option key={batch.id} value={batch.id}>
-                {batch.batchName}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
       {loadingBatches && (
         <div role="status" aria-busy="true" className="space-y-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
         </div>
       )}
 
@@ -542,12 +525,15 @@ export default function AdminStudentsScreen() {
         )
       )}
 
+      <AnimatePresence>
       {successStudent && (
         <StudentSuccessModal
+          key={`admin-success-student-${successStudent.id}`}
           student={successStudent}
           onClose={() => setSuccessStudent(null)}
         />
       )}
+      </AnimatePresence>
 
       {deletedStudent && (
         <StudentRemovedToast

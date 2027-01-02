@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import LoadingButton from "@/components/ui/LoadingButton";
+import CustomSelect from "@/components/ui/CustomSelect";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import {
   ListSkeleton,
   LoadingReveal,
@@ -35,7 +38,7 @@ interface ApproveRegistrationResponse {
 type UserRole = "ADMIN" | "TEACHER";
 
 export default function RegistrationRequestsScreen() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
   const [requests, setRequests] = useState<RegistrationRequest[]>([]);
   const [selectedRoles, setSelectedRoles] = useState<Record<number, UserRole>>(
@@ -50,6 +53,7 @@ export default function RegistrationRequestsScreen() {
   const [selectedBatchId, setSelectedBatchId] = useState<number | null>(null);
   const [assigning, setAssigning] = useState(false);
   const [batchLoading, setBatchLoading] = useState(false);
+  useScrollLock(Boolean(assignmentTeacher));
   const [loading, setLoading] = useState(true);
   const [processingAction, setProcessingAction] = useState<{
     id: number;
@@ -114,7 +118,7 @@ export default function RegistrationRequestsScreen() {
 
       setRequests(data);
       window.dispatchEvent(
-        new CustomEvent("madrasa:registration-requests-updated", {
+        new CustomEvent("eduflow:registration-requests-updated", {
           detail: { count: data.length },
         }),
       );
@@ -184,7 +188,7 @@ export default function RegistrationRequestsScreen() {
       setRequests((previous) => {
         const next = previous.filter((item) => item.id !== requestId);
         window.dispatchEvent(
-          new CustomEvent("madrasa:registration-requests-updated", {
+          new CustomEvent("eduflow:registration-requests-updated", {
             detail: { count: next.length },
           }),
         );
@@ -251,7 +255,7 @@ export default function RegistrationRequestsScreen() {
       setRequests((previous) => {
         const next = previous.filter((request) => request.id !== requestId);
         window.dispatchEvent(
-          new CustomEvent("madrasa:registration-requests-updated", {
+          new CustomEvent("eduflow:registration-requests-updated", {
             detail: { count: next.length },
           }),
         );
@@ -305,7 +309,7 @@ export default function RegistrationRequestsScreen() {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1, duration: 0.3 }}
-        className="rounded-xl border border-border bg-surface p-4 shadow-sm"
+        className="ui-card rounded-2xl p-4"
       >
         <p className="text-sm text-text-muted">
           {t.registrationPage.pendingRequests}
@@ -384,7 +388,7 @@ export default function RegistrationRequestsScreen() {
                   layout: { duration: 0.25 },
                 }}
                 whileHover={{ y: -2 }}
-                className="rounded-xl border border-border bg-surface p-4 shadow-sm"
+                className="ui-card ui-card-hover rounded-2xl p-4"
               >
                 {/* User Details */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -402,9 +406,7 @@ export default function RegistrationRequestsScreen() {
 
                     <p className="mt-2 text-xs text-text-muted">
                       {t.registrationPage.submitted}{" "}
-                      {new Date(request.createdAt).toLocaleDateString(
-                        language === "ur" ? "ur-PK" : "en-IN",
-                      )}
+                      {new Date(request.createdAt).toLocaleDateString("en-IN")}
                     </p>
                   </div>
 
@@ -415,22 +417,23 @@ export default function RegistrationRequestsScreen() {
 
                 {/* Actions */}
                 <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
-                  <select
+                  <CustomSelect
                     value={selectedRoles[request.id] ?? "TEACHER"}
-                    onChange={(event) =>
+                    onChange={(value) =>
                       setSelectedRoles((previous) => ({
                         ...previous,
-                        [request.id]: event.target.value as UserRole,
+                        [request.id]: value as UserRole,
                       }))
                     }
                     disabled={processingAction?.id === request.id}
-                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none transition focus:border-primary sm:w-auto"
-                  >
-                    <option value="TEACHER">
-                      {t.registrationPage.teacher}
-                    </option>
-                    <option value="ADMIN">{t.registrationPage.admin}</option>
-                  </select>
+                    options={[
+                      { value: "TEACHER", label: t.registrationPage.teacher },
+                      { value: "ADMIN", label: t.registrationPage.admin },
+                    ]}
+                    ariaLabel="Select role"
+                    className="w-full sm:w-40"
+                    triggerClassName="h-10 rounded-lg px-3 text-sm text-text-primary"
+                  />
 
                   <div className="flex gap-2 sm:ms-auto">
                     <LoadingButton
@@ -469,17 +472,19 @@ export default function RegistrationRequestsScreen() {
       )}
       <AnimatePresence>
         {assignmentTeacher && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          <ModalOverlay
+            key={`assign-batch-${assignmentTeacher.id}`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            onBackdropClick={() => {
+              if (!assigning) {
+                setAssignmentTeacher(null);
+                setSelectedBatchId(null);
+              }
+            }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl"
+            <ModalPanel
+              ariaLabel={t.registrationPage.assignBatchesTitle}
+              className="ui-elevated w-full max-w-md rounded-3xl p-6"
             >
               <h2 className="text-lg font-bold text-text-primary">
                 {t.registrationPage.assignBatchesTitle}
@@ -553,8 +558,8 @@ export default function RegistrationRequestsScreen() {
                   {t.registrationPage.assignBatchesButton}
                 </LoadingButton>
               </div>
-            </motion.div>
-          </motion.div>
+            </ModalPanel>
+          </ModalOverlay>
         )}
       </AnimatePresence>
     </motion.div>

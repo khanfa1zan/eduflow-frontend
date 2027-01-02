@@ -40,6 +40,11 @@ interface ForgotPasswordCredentials {
   email: string;
 }
 
+interface VerifyResetOtpCredentials {
+  email: string;
+  otp: string;
+}
+
 interface ResetPasswordCredentials {
   email: string;
   otp: string;
@@ -254,6 +259,36 @@ export const forgotPassword = createAsyncThunk<
           ? data
           : ((data as { message?: string } | null)?.message ??
             "Unable to process your request."),
+      );
+    }
+
+    return rejectWithValue("Unable to connect to the server.");
+  }
+});
+
+// Verify reset OTP
+export const verifyResetOtp = createAsyncThunk<
+  string,
+  VerifyResetOtpCredentials,
+  { rejectValue: string }
+>("auth/verifyResetOtp", async (credentials, { rejectWithValue }) => {
+  try {
+    return await apiRequest<string>("/api/auth/verify-reset-otp", {
+      method: "POST",
+      body: JSON.stringify({
+        email: credentials.email.trim(),
+        otp: credentials.otp.trim(),
+      }),
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      const data = error.data;
+
+      return rejectWithValue(
+        typeof data === "string"
+          ? data
+          : ((data as { message?: string } | null)?.message ??
+            "Invalid or expired OTP."),
       );
     }
 

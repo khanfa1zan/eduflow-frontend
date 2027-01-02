@@ -3,37 +3,37 @@
 export type AttendanceVoiceType = "TEACHER" | "STUDENT";
 
 const ATTENDANCE_VOICE_TEXT: Record<AttendanceVoiceType, string> = {
-  TEACHER: "Hazrat, aapki attendance lag gayi hai.",
-  STUDENT: "Bachchon ki attendance successfully lag gayi hai.",
+  TEACHER: "Instructor attendance has been recorded.",
+  STUDENT: "Student attendance has been recorded successfully.",
 };
 
 let lastPlayedKey = "";
 let lastPlayedAt = 0;
 
-function pickPreferredHindiVoice(
+function pickPreferredEnglishVoice(
   synth: SpeechSynthesis,
 ): SpeechSynthesisVoice | null {
   const voices = synth.getVoices();
   if (!voices || voices.length === 0) return null;
 
-  const hindiVoices = voices.filter((voice) =>
-    voice.lang.toLowerCase().startsWith("hi"),
+  const englishVoices = voices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en"),
   );
-  if (hindiVoices.length > 0) {
+  if (englishVoices.length > 0) {
     return (
-      hindiVoices.find((voice) =>
-        /google|microsoft|natural|neural|swara|madhur|lekha/i.test(voice.name),
-      ) ?? hindiVoices[0]
+      englishVoices.find((voice) =>
+        /google|microsoft|natural|neural|samantha|aria|david|zira/i.test(
+          voice.name,
+        ),
+      ) ?? englishVoices[0]
     );
   }
 
-  return (
-    voices.find((voice) => voice.lang.toLowerCase().startsWith("en-in")) ?? null
-  );
+  return null;
 }
 
 /**
- * Plays non-blocking Hindi/Hinglish speech confirmation after successful
+ * Plays non-blocking English speech confirmation after successful
  * attendance submission. Safe if SpeechSynthesis is unavailable or blocked.
  */
 export function speakAttendanceConfirmation(type: AttendanceVoiceType): void {
@@ -52,11 +52,11 @@ export function speakAttendanceConfirmation(type: AttendanceVoiceType): void {
   try {
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(ATTENDANCE_VOICE_TEXT[type]);
-    utterance.lang = "hi-IN";
-    utterance.rate = 0.95;
+    utterance.lang = "en-US";
+    utterance.rate = 0.98;
     utterance.pitch = 1.0;
 
-    const preferredVoice = pickPreferredHindiVoice(synth);
+    const preferredVoice = pickPreferredEnglishVoice(synth);
     if (preferredVoice) {
       utterance.voice = preferredVoice;
     }

@@ -132,33 +132,29 @@ export default function SuperAdminOverview() {
           label: "Expected Revenue",
           amount: overall.totalExpectedAmount,
           Icon: Wallet,
-          cardStyle: "bg-emerald-50/80 border-emerald-200/70 text-emerald-900",
-          iconStyle: "bg-emerald-100/80 text-[#0F5A3E]",
-          amountStyle: "text-[#0A452E]",
+          iconStyle: "bg-emerald-500/10 text-primary border border-emerald-500/15",
+          amountStyle: "text-text-primary",
         },
         {
           label: "Collected Amount",
           amount: overall.totalPaidAmount,
           Icon: IndianRupee,
-          cardStyle: "bg-sky-50/80 border-sky-200/70 text-sky-900",
-          iconStyle: "bg-sky-100/80 text-sky-700",
-          amountStyle: "text-sky-800",
+          iconStyle: "bg-emerald-500/12 text-[#0a452e] border border-emerald-600/15",
+          amountStyle: "text-[#0a452e]",
         },
         {
           label: "Outstanding Amount",
           amount: overall.totalOverdueAmount,
           Icon: AlertCircle,
-          cardStyle: "bg-rose-50/80 border-rose-200/70 text-rose-900",
-          iconStyle: "bg-rose-100/80 text-rose-700",
+          iconStyle: "bg-rose-500/10 text-rose-600 border border-rose-500/15",
           amountStyle: "text-rose-700",
         },
         {
           label: "Collection Rate",
           amount: collectionRate,
           Icon: TrendingUp,
-          cardStyle: "bg-violet-50/80 border-violet-200/70 text-violet-900",
-          iconStyle: "bg-violet-100/80 text-violet-700",
-          amountStyle: "text-violet-800",
+          iconStyle: "bg-teal-500/10 text-teal-700 border border-teal-500/15",
+          amountStyle: "text-text-primary",
           percentage: true,
         },
       ]
@@ -172,33 +168,44 @@ export default function SuperAdminOverview() {
           Icon: Users,
         },
         {
-          label: "Total Batches",
+          label: "Total Course Batches",
           value: batches.length,
           Icon: Layers,
         },
       ]
     : [];
 
-  const cardInteractiveProps = shouldReduceMotion
-    ? {}
-    : {
-        whileHover: { y: -2 },
-        whileTap: { scale: 0.985 },
-      };
-
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <main className="fix space-y-6 py-5">
+    <div className="overview-ambient-bg min-h-screen">
+      <main className="fix relative z-10 space-y-6 py-6">
         {loading && !overall ? (
           <DashboardSkeleton variant="overview" />
         ) : (
           <LoadingReveal className="space-y-6">
             {overall ? (
               <>
-                {/* Summary Statistics */}
+                {/* Clean Editorial Header */}
+                <section className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                      Super Admin
+                    </p>
+                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text-primary">
+                      Institute Overview
+                    </h1>
+                    <p className="mt-1 text-xs text-text-muted sm:text-sm">
+                      Student, course batch, and fee performance for{" "}
+                      <span className="font-medium text-text-secondary">
+                        {formatMonth(selectedMonth)}
+                      </span>
+                    </p>
+                  </div>
+                </section>
+
+                {/* Summary Statistics (Glass Cards) */}
                 <section
                   aria-label="Overview statistics"
-                  className="grid grid-cols-2 gap-3"
+                  className="grid grid-cols-2 gap-3.5"
                 >
                   {statCards.map((stat, index) => {
                     const StatIcon = stat.Icon;
@@ -208,64 +215,68 @@ export default function SuperAdminOverview() {
                         initial={
                           shouldReduceMotion
                             ? { opacity: 1 }
-                            : { opacity: 0, y: 10 }
+                            : { opacity: 0, y: 8 }
                         }
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
-                          duration: shouldReduceMotion ? 0 : 0.4,
-                          delay: shouldReduceMotion ? 0 : index * 0.06,
+                          duration: shouldReduceMotion ? 0 : 0.28,
+                          delay: shouldReduceMotion ? 0 : index * 0.04,
                           ease: SECTION_EASE,
                         }}
-                        {...cardInteractiveProps}
-                        className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-surface p-3.5 shadow-sm transition-colors hover:border-[#0F5A3E]/30"
+                        className="overview-glass-card flex items-center justify-between gap-3 rounded-2xl p-4 sm:p-5"
                       >
                         <div className="min-w-0">
-                          <p className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                             {stat.label}
                           </p>
-                          <p className="mt-1.5 text-2xl font-bold tracking-tight text-text-primary">
+                          <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-text-primary sm:text-3xl">
                             <AnimatedNumber value={stat.value} />
                           </p>
                         </div>
 
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F5A3E]/10 text-[#0F5A3E]">
-                          <StatIcon className="h-5 w-5" />
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/15 bg-emerald-500/10 text-primary">
+                          <StatIcon
+                            className="h-[18px] w-[18px]"
+                            strokeWidth={1.9}
+                          />
                         </span>
                       </motion.div>
                     );
                   })}
                 </section>
 
-                {/* Financial Overview */}
-                <section className="space-y-3.5">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h1 className="text-lg font-bold tracking-tight text-text-primary">
-                        Financial Overview
-                      </h1>
+                {/* Financial Overview (Glass Cards + Full-Width Month Picker) */}
+                <section className="space-y-4">
+                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h2 className="text-base font-semibold tracking-tight text-text-primary">
+                        Course Fee Overview
+                      </h2>
+                      <p className="mt-0.5 text-xs text-text-muted">
+                        Showing records for{" "}
+                        <span className="font-medium text-text-secondary">
+                          {formatMonth(selectedMonth)}
+                        </span>
+                      </p>
+                    </div>
 
+                    <div className="flex w-full items-center gap-2.5 md:w-auto">
                       {loading && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5A3E]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0F5A3E]">
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/20 bg-white/80 px-2.5 py-1 text-[11px] font-medium text-primary backdrop-blur-sm">
                           <Spinner size="xs" />
                           Updating...
                         </span>
                       )}
+                      <div className="w-full md:w-auto md:min-w-[300px]">
+                        <MonthPicker
+                          value={selectedMonth}
+                          onChange={setSelectedMonth}
+                        />
+                      </div>
                     </div>
-
-                    <MonthPicker
-                      value={selectedMonth}
-                      onChange={setSelectedMonth}
-                    />
-
-                    <p className="px-0.5 text-xs text-text-muted">
-                      Showing records for{" "}
-                      <span className="font-medium text-text-secondary">
-                        {formatMonth(selectedMonth)}
-                      </span>
-                    </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                     {financialCards.map((card, index) => {
                       const MetricIcon = card.Icon;
                       return (
@@ -274,30 +285,32 @@ export default function SuperAdminOverview() {
                           initial={
                             shouldReduceMotion
                               ? { opacity: 1 }
-                              : { opacity: 0, y: 12 }
+                              : { opacity: 0, y: 8 }
                           }
                           animate={{ opacity: 1, y: 0 }}
                           transition={{
-                            duration: shouldReduceMotion ? 0 : 0.42,
-                            delay: shouldReduceMotion ? 0 : 0.08 + index * 0.06,
+                            duration: shouldReduceMotion ? 0 : 0.28,
+                            delay: shouldReduceMotion ? 0 : 0.05 + index * 0.04,
                             ease: SECTION_EASE,
                           }}
-                          {...cardInteractiveProps}
-                          className={`rounded-2xl border p-3.5 shadow-sm transition-colors ${card.cardStyle}`}
+                          className="overview-glass-card rounded-2xl p-4 sm:p-5"
                         >
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${card.iconStyle}`}
-                            >
-                              <MetricIcon className="h-4 w-4" />
-                            </span>
-                            <p className="text-xs font-medium leading-snug">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-medium leading-snug text-text-muted">
                               {card.label}
                             </p>
+                            <span
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${card.iconStyle}`}
+                            >
+                              <MetricIcon
+                                className="h-3.5 w-3.5"
+                                strokeWidth={2}
+                              />
+                            </span>
                           </div>
 
                           <p
-                            className={`mt-3 text-xl font-bold tracking-tight ${card.amountStyle}`}
+                            className={`mt-3 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${card.amountStyle}`}
                           >
                             <AnimatedNumber
                               value={card.amount}
@@ -314,15 +327,15 @@ export default function SuperAdminOverview() {
                   </div>
                 </section>
 
-                {/* Batch-wise Collection */}
+                {/* Compact Structured Course Batch-wise Collection */}
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-bold tracking-tight text-text-primary">
-                      Batch-wise Collection
+                    <h2 className="text-base font-semibold tracking-tight text-text-primary">
+                      Course Batch-wise Collection
                     </h2>
-                    <span className="text-xs font-medium text-text-muted">
+                    <span className="rounded-full border border-emerald-500/15 bg-white/75 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-text-secondary backdrop-blur-sm">
                       {batches.length}{" "}
-                      {batches.length === 1 ? "Batch" : "Batches"}
+                      {batches.length === 1 ? "Course Batch" : "Course Batches"}
                     </span>
                   </div>
 
@@ -335,71 +348,72 @@ export default function SuperAdminOverview() {
                     </p>
                   )}
 
-                  <div className="space-y-2.5">
-                    {batches.map((batch, index) => {
-                      const expected = batch.financial.totalExpectedAmount;
-                      const collected = batch.financial.totalPaidAmount;
-                      const rate =
-                        expected > 0
-                          ? Math.round((collected / expected) * 100)
-                          : 0;
-                      const clampedRate = Math.min(100, Math.max(0, rate));
+                  {batches.length === 0 ? (
+                    <div className="overview-glass-card rounded-2xl p-6 text-center text-sm text-text-muted">
+                      No course batches found.
+                    </div>
+                  ) : (
+                    <div className="overview-batch-list overflow-hidden rounded-2xl divide-y divide-border/80">
+                      {batches.map((batch, index) => {
+                        const expected = batch.financial.totalExpectedAmount;
+                        const collected = batch.financial.totalPaidAmount;
+                        const rate =
+                          expected > 0
+                            ? Math.round((collected / expected) * 100)
+                            : 0;
+                        const clampedRate = Math.min(100, Math.max(0, rate));
 
-                      return (
-                        <motion.div
-                          key={batch.id}
-                          initial={
-                            shouldReduceMotion
-                              ? { opacity: 1 }
-                              : { opacity: 0, y: 10 }
-                          }
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: shouldReduceMotion ? 0 : 0.38,
-                            delay: shouldReduceMotion
-                              ? 0
-                              : Math.min(index * 0.05, 0.35),
-                            ease: SECTION_EASE,
-                          }}
-                          whileHover={
-                            shouldReduceMotion ? undefined : { y: -2 }
-                          }
-                          whileTap={
-                            shouldReduceMotion ? undefined : { scale: 0.99 }
-                          }
-                        >
-                          <Link
-                            href={`/super-admin/fees?batchId=${batch.id}`}
-                            className="group block rounded-2xl border border-border bg-surface p-3.5 shadow-sm transition-colors hover:border-[#0F5A3E]/35"
+                        return (
+                          <motion.div
+                            key={batch.id}
+                            initial={
+                              shouldReduceMotion
+                                ? { opacity: 1 }
+                                : { opacity: 0, y: 6 }
+                            }
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: shouldReduceMotion ? 0 : 0.24,
+                              delay: shouldReduceMotion
+                                ? 0
+                                : Math.min(index * 0.03, 0.2),
+                              ease: SECTION_EASE,
+                            }}
                           >
-                            <div className="flex items-center gap-3">
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F5A3E]/10 text-[#0F5A3E] transition-colors group-hover:bg-[#0F5A3E] group-hover:text-white">
-                                <GraduationCap className="h-5 w-5" />
+                            <Link
+                              href={`/super-admin/fees?batchId=${batch.id}`}
+                              className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-emerald-500/[0.04]"
+                            >
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/15 bg-emerald-500/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                <GraduationCap className="h-[17px] w-[17px]" strokeWidth={1.9} />
                               </span>
 
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="truncate text-sm font-semibold text-text-primary">
-                                    {batch.batchName}
-                                  </p>
-                                  <p className="shrink-0 text-xs font-semibold tabular-nums text-text-primary">
-                                    {formatCurrency(collected)}{" "}
-                                    <span className="font-normal text-text-muted">
-                                      / {formatCurrency(expected)}
+                              <div className="min-w-0 flex-1 space-y-1.5">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                                  <div className="flex min-w-0 items-baseline gap-2">
+                                    <p className="truncate text-sm font-semibold text-text-primary">
+                                      {batch.batchName}
+                                    </p>
+                                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-text-muted">
+                                      {batch.financial.totalStudents} students
                                     </span>
-                                  </p>
+                                  </div>
+
+                                  <div className="flex shrink-0 items-center gap-2.5">
+                                    <p className="text-xs font-semibold tabular-nums text-text-primary">
+                                      {formatCurrency(collected)}
+                                      <span className="font-normal text-text-muted">
+                                        {" "}
+                                        / {formatCurrency(expected)}
+                                      </span>
+                                    </p>
+                                    <span className="inline-flex min-w-[40px] justify-center rounded-full border border-emerald-500/20 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-primary">
+                                      {rate}%
+                                    </span>
+                                  </div>
                                 </div>
 
-                                <div className="mt-1 flex items-center justify-between gap-2">
-                                  <p className="text-[11px] font-medium text-text-muted">
-                                    {batch.financial.totalStudents} Students
-                                  </p>
-                                  <p className="text-[11px] font-bold tabular-nums text-[#0F5A3E]">
-                                    {rate}%
-                                  </p>
-                                </div>
-
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
                                   <motion.div
                                     initial={
                                       shouldReduceMotion
@@ -408,29 +422,23 @@ export default function SuperAdminOverview() {
                                     }
                                     animate={{ width: `${clampedRate}%` }}
                                     transition={{
-                                      duration: shouldReduceMotion ? 0 : 0.65,
+                                      duration: shouldReduceMotion ? 0 : 0.5,
                                       delay: shouldReduceMotion
                                         ? 0
-                                        : Math.min(index * 0.05, 0.3),
+                                        : Math.min(index * 0.03, 0.18),
                                       ease: SECTION_EASE,
                                     }}
-                                    className="h-full rounded-full bg-[#0F5A3E]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#0f5a3e] to-[#10b981]"
                                   />
                                 </div>
                               </div>
 
-                              <ChevronRight className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-[#0F5A3E]" />
-                            </div>
-                          </Link>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-
-                  {batches.length === 0 && (
-                    <p className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-text-muted">
-                      No batches found.
-                    </p>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-text-muted/80 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                            </Link>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
                   )}
                 </section>
               </>

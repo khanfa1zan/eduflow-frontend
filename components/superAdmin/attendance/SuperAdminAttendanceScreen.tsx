@@ -30,7 +30,7 @@ export default function SuperAdminAttendanceScreen() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(true);
   const [batchError, setBatchError] = useState("");
-  const [activeTab, setActiveTab] = useState<AttendanceTab>("MARK");
+  const [activeTab, setActiveTab] = useState<AttendanceTab>("QR");
 
   useEffect(() => {
     let active = true;
@@ -45,7 +45,9 @@ export default function SuperAdminAttendanceScreen() {
       } catch (err) {
         if (!active) return;
         setBatchError(
-          err instanceof Error ? err.message : "Failed to load batches.",
+          err instanceof Error
+            ? err.message
+            : "Failed to load course batches.",
         );
       } finally {
         if (active) setLoadingBatches(false);
@@ -86,19 +88,24 @@ export default function SuperAdminAttendanceScreen() {
   }
 
   const tabs: { id: AttendanceTab; label: string }[] = [
-    { id: "MARK", label: "Mark" },
-    { id: "VIEW", label: "View" },
-    { id: "QR", label: "QR Scanner" },
-    { id: "TEACHER", label: "Teacher Attendance" },
+    { id: "QR", label: "QR Attendance" },
+    { id: "MARK", label: "Mark Attendance" },
+    { id: "VIEW", label: "View Attendance" },
+    { id: "TEACHER", label: "Instructor Attendance" },
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <main className="fix space-y-5 py-4">
-        <section>
-          <h1 className="text-xl font-bold text-text-primary">Attendance</h1>
-          <p className="mt-1 text-xs text-text-muted">
-            Manage student and teacher attendance.
+    <div className="overview-ambient-bg font-body min-h-screen">
+      <main className="fix relative z-10 space-y-6 py-6">
+        <section className="border-b border-border/80 pb-4">
+          <p className="text-[12px] font-medium uppercase tracking-wider text-primary">
+            Super Admin
+          </p>
+          <h1 className="font-heading mt-1 text-[26px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[30px]">
+            {selectedBatch ? `${selectedBatch.batchName} Attendance` : "Attendance"}
+          </h1>
+          <p className="mt-1.5 text-[14px] font-normal leading-relaxed text-text-muted">
+            Manage student and instructor attendance.
           </p>
         </section>
 
@@ -106,12 +113,11 @@ export default function SuperAdminAttendanceScreen() {
           <div
             role="status"
             aria-busy="true"
-            aria-label="Loading batches..."
+            aria-label="Loading course batches..."
             className="space-y-2"
           >
-            <span className="sr-only">Loading batches...</span>
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-12 w-full rounded-xl" />
+            <span className="sr-only">Loading course batches...</span>
+            <Skeleton className="h-11 w-full rounded-xl" />
           </div>
         ) : batchError ? (
           <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -119,43 +125,20 @@ export default function SuperAdminAttendanceScreen() {
           </p>
         ) : batches.length === 0 || selectedBatchId === null ? (
           <p className="rounded-xl border border-border bg-surface p-5 text-center text-sm text-text-muted">
-            No active batches found.
+            No active course batches found.
           </p>
         ) : (
           <>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="attendance-batch"
-                className="block text-xs font-semibold text-text-secondary"
-              >
-                Select Batch
-              </label>
-              <select
-                id="attendance-batch"
-                value={selectedBatchId}
-                onChange={(event) =>
-                  handleBatchChange(Number(event.target.value))
-                }
-                className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-              >
-                {batches.map((batch) => (
-                  <option key={batch.id} value={batch.id}>
-                    {batch.batchName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1 sm:grid-cols-4">
+            <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition ${
+                  className={`rounded-lg px-2 py-2.5 text-xs font-medium transition ${
                     activeTab === tab.id
-                      ? "bg-primary text-white"
-                      : "text-text-muted hover:text-primary"
+                      ? "ui-segment-active font-semibold"
+                      : "text-text-muted hover:text-text-primary"
                   }`}
                 >
                   {tab.label}
@@ -169,6 +152,7 @@ export default function SuperAdminAttendanceScreen() {
               <ViewAttendance
                 batchId={selectedBatchId}
                 batchName={selectedBatch?.batchName}
+                variant="superAdmin"
               />
             )}
 

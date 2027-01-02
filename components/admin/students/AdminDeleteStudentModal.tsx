@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import LoadingButton from "@/components/ui/LoadingButton";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface AdminDeleteStudentModalProps {
@@ -18,6 +20,7 @@ export default function AdminDeleteStudentModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
   const { t } = useLanguage();
+  useScrollLock(true);
 
   async function handleConfirm() {
     setIsDeleting(true);
@@ -31,14 +34,11 @@ export default function AdminDeleteStudentModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={() => !isDeleting && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      onBackdropClick={() => !isDeleting && onClose()}
     >
-      <div
-        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <ModalPanel role="alertdialog" className="ui-elevated w-full max-w-sm rounded-3xl p-6">
         <h2 className="text-lg font-bold">{t.studentsPage.deleteStudentTitle}</h2>
 
         <p className="mt-3 text-sm text-text-secondary">
@@ -73,7 +73,7 @@ export default function AdminDeleteStudentModal({
             {t.common.delete}
           </LoadingButton>
         </div>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

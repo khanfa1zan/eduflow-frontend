@@ -81,9 +81,9 @@ function getQRError(error: unknown): QRErrorInfo {
 
   if (message.includes("does not belong to selected batch")) {
     return {
-      title: "Wrong Batch",
+      title: "Wrong Course Batch",
       description:
-        "This student does not belong to the currently selected batch. Please select the correct batch.",
+        "This student does not belong to the currently selected course batch. Please select the correct course batch.",
     };
   }
 
@@ -397,7 +397,7 @@ export default function QRAttendance({ batchId, batchName }: QRAttendanceProps) 
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-text">QR Attendance Scanner</h2>
+          <h2 className="font-heading text-lg font-semibold text-text">QR Attendance Scanner</h2>
           <p className="mt-0.5 text-sm text-text-muted">
             {resolvedBatchName
               ? `${resolvedBatchName} · Scan student QR code`
@@ -451,7 +451,7 @@ export default function QRAttendance({ batchId, batchName }: QRAttendanceProps) 
                       <Check size={18} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-green-800">
+                      <h3 className="font-heading text-sm font-semibold text-green-800">
                         Attendance Marked
                       </h3>
                       <p className="text-xs text-green-700">
@@ -468,7 +468,7 @@ export default function QRAttendance({ batchId, batchName }: QRAttendanceProps) 
                       <AlertCircle size={17} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-red-800">
+                      <h3 className="font-heading text-sm font-semibold text-red-800">
                         {notification.error?.title}
                       </h3>
                       <p className="mt-0.5 text-xs leading-relaxed text-red-700">
@@ -533,33 +533,6 @@ export default function QRAttendance({ batchId, batchName }: QRAttendanceProps) 
           </div>
         </>
       )}
-
-      {/* Edit Attendance Option */}
-      <div className="rounded-xl border border-primary/20 bg-primary-light/30 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-text">
-              {t.attendancePage.editAttendance}
-            </p>
-            <p className="mt-1 text-xs text-text-muted">
-              {t.attendancePage.editAttendanceDesc}
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              showToast({
-                variant: "info",
-                title: t.attendancePage.editAttendanceTitle,
-                description: "Switch to Mark or View tab to edit attendance",
-              });
-            }}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-          >
-            <Pencil size={16} />
-            {t.common.edit}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

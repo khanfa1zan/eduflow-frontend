@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { apiRequest } from "@/lib/api/api-client";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import LoadingButton from "@/components/ui/LoadingButton";
+import CustomSelect from "@/components/ui/CustomSelect";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -34,6 +37,7 @@ export default function EditBatchModal({
   onUpdated,
 }: EditBatchModalProps) {
   const { showToast } = useToast();
+  useScrollLock(true);
   const [form, setForm] = useState({
     batchName: batch.batchName,
     startTime: batch.startTime.slice(0, 5),
@@ -55,7 +59,7 @@ export default function EditBatchModal({
         setTeachers(result);
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Failed to load teachers.",
+          err instanceof Error ? err.message : "Failed to load instructors.",
         );
       } finally {
         setTeacherLoading(false);
@@ -75,7 +79,7 @@ export default function EditBatchModal({
     setError("");
 
     if (selectedTeacherId === null) {
-      setError("Select one teacher.");
+      setError("Please select an instructor.");
       return;
     }
 
@@ -99,7 +103,7 @@ export default function EditBatchModal({
 
       showToast({
         variant: "success",
-        title: "Batch updated",
+        title: "Course batch updated",
         description: `${form.batchName.trim()} changes saved.`,
       });
 
@@ -107,11 +111,11 @@ export default function EditBatchModal({
       onClose();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to update batch.";
+        err instanceof Error ? err.message : "Failed to update course batch.";
       setError(message);
       showToast({
         variant: "error",
-        title: "Unable to update batch",
+        title: "Unable to update course batch",
         description: message,
       });
     } finally {
@@ -120,10 +124,15 @@ export default function EditBatchModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-surface p-5 shadow-xl">
+    <ModalOverlay
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onBackdropClick={() => !saving && onClose()}
+    >
+      <ModalPanel className="ui-elevated max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-text-primary">Edit Batch</h2>
+          <h2 className="text-lg font-bold text-text-primary">
+            Edit Course Batch
+          </h2>
 
           <button
             type="button"
@@ -139,7 +148,7 @@ export default function EditBatchModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-text-primary">
-              Batch Name
+              Course Batch Name
             </label>
             <input
               required
@@ -185,32 +194,32 @@ export default function EditBatchModal({
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-text-primary">
-              Assign Teacher
+              Assign Instructor
             </label>
 
             {teacherLoading ? (
               <div className="h-11 w-full animate-pulse rounded-xl border border-border bg-background" />
             ) : teachers.length === 0 ? (
               <p className="rounded-lg bg-background p-3 text-sm text-text-muted">
-                No active teachers available.
+                No active instructors available.
               </p>
             ) : (
-              <select
-                value={selectedTeacherId ?? ""}
-                onChange={(e) =>
-                  handleTeacherChange(
-                    e.target.value ? Number(e.target.value) : null,
-                  )
+              <CustomSelect
+                value={selectedTeacherId !== null ? String(selectedTeacherId) : ""}
+                placeholder="Select an instructor"
+                onChange={(value) =>
+                  handleTeacherChange(value ? Number(value) : null)
                 }
-                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-              >
-                <option value="">Select a teacher</option>
-                {teachers.map((teacher) => (
-                  <option key={teacher.id} value={teacher.id}>
-                    {teacher.fullName}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: "Select an instructor" },
+                  ...teachers.map((teacher) => ({
+                    value: String(teacher.id),
+                    label: teacher.fullName,
+                  })),
+                ]}
+                ariaLabel="Select an instructor"
+                triggerClassName="h-11 w-full rounded-xl px-3 text-sm"
+              />
             )}
           </div>
 
@@ -239,13 +248,13 @@ export default function EditBatchModal({
                 teachers.length === 0 ||
                 selectedTeacherId === null
               }
-              className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="ui-btn-primary flex-1 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"
             >
               Save Changes
             </LoadingButton>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

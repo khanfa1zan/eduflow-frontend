@@ -42,10 +42,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }
 
   return (
-    <>
+    <div className="min-h-screen">
       <AdminHeader adminName={user.fullName} />
-      <main className="fix min-h-screen pb-20 pt-5">{children}</main>
+      <main className="fix pb-28 pt-6">{children}</main>
       <AdminBottomNav />
-    </>
+    </div>
   );
 }

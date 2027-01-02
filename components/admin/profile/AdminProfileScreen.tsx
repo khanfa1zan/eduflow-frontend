@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import { useAppDispatch } from "@/lib/store/hooks";
 import { logoutUser } from "@/lib/store/features/auth/authThunks";
@@ -61,14 +62,14 @@ export default function AdminProfileScreen() {
   };
 
   const adminLabel = t.profilePage.adminRoleLabel;
-  const idLabel = profile ? `MA-${String(profile.id).padStart(3, "0")}` : "—";
+  const idLabel = profile ? `EF-${String(profile.id).padStart(3, "0")}` : "—";
 
   return (
     <div className="space-y-6 pb-6">
       {/* Identity card */}
-      <div className="rounded-2xl bg-primary p-5 text-white shadow-lg">
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl font-bold">
+      <div className="ui-card rounded-2xl p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-semibold text-white">
             {isLoadingProfile
               ? "?"
               : (profile?.fullName?.[0]?.toUpperCase() ?? "A")}
@@ -81,11 +82,11 @@ export default function AdminProfileScreen() {
               </div>
             ) : (
               <>
-                <h2 className="truncate text-lg font-bold">
+                <h2 className="truncate text-lg font-semibold text-text-primary">
                   {profile?.fullName ?? adminLabel}
                 </h2>
-                <p className="text-sm text-primary-light">{adminLabel}</p>
-                <p className="mt-1 text-xs text-primary-light">{idLabel}</p>
+                <p className="text-xs font-medium text-primary">{adminLabel}</p>
+                <p className="mt-0.5 text-xs text-text-muted">{idLabel}</p>
               </>
             )}
           </div>
@@ -99,7 +100,7 @@ export default function AdminProfileScreen() {
       )}
 
       {/* Personal information */}
-      <div className="rounded-xl border border-border bg-surface shadow-sm">
+      <div className="ui-card overflow-hidden rounded-2xl">
         <div className="border-b border-border px-4 py-3">
           <h3 className="text-sm font-bold">
             {t.profilePage.personalInformation}
@@ -145,7 +146,7 @@ export default function AdminProfileScreen() {
       </div>
 
       {/* Settings */}
-      <div className="rounded-xl border border-border bg-surface shadow-sm">
+      <div className="ui-card overflow-hidden rounded-2xl">
         <div className="border-b border-border px-4 py-3">
           <h3 className="text-sm font-bold">{t.profilePage.settingsTitle}</h3>
         </div>
@@ -165,7 +166,7 @@ export default function AdminProfileScreen() {
                 {t.profilePage.editProfileSubtitle}
               </p>
             </div>
-            <span className="text-text-muted rtl:rotate-180">›</span>
+            <span className="text-text-muted">›</span>
           </button>
 
           <button
@@ -181,7 +182,7 @@ export default function AdminProfileScreen() {
                 {t.profilePage.changePasswordSubtitle}
               </p>
             </div>
-            <span className="text-text-muted rtl:rotate-180">›</span>
+            <span className="text-text-muted">›</span>
           </button>
 
           <div className="px-4 py-3">
@@ -198,19 +199,25 @@ export default function AdminProfileScreen() {
         </div>
       </div>
 
+      <AnimatePresence>
       {isEditProfileOpen && profile && (
         <AdminEditProfileModal
+          key="admin-edit-profile"
           profile={profile}
           onClose={() => setIsEditProfileOpen(false)}
           onUpdated={setProfile}
         />
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {isChangePasswordOpen && (
         <AdminChangePasswordModal
+          key="admin-change-password"
           onClose={() => setIsChangePasswordOpen(false)}
         />
       )}
+      </AnimatePresence>
     </div>
   );
 }

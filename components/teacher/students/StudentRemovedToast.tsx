@@ -19,7 +19,7 @@ export default function StudentRemovedToast({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Student removed</p>
           <p className="mt-1 text-xs text-text-muted">
-            {studentName} has been removed from this batch.
+            {studentName} has been removed from this course batch.
           </p>
         </div>
 

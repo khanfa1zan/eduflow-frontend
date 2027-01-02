@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import LoadingButton from "@/components/ui/LoadingButton";
+import CustomSelect from "@/components/ui/CustomSelect";
 import type { Student } from "@/components/teacher/students/StudentScreen";
+import { AnimatePresence } from "framer-motion";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface EditStudentModalProps {
@@ -37,6 +41,7 @@ function EditStudentForm({
   onSave: (updatedStudent: Student) => Promise<void>;
 }) {
   const { t } = useLanguage();
+  useScrollLock(true);
 
   const [formNumber, setFormNumber] = useState(student.formNumber);
   const [fullName, setFullName] = useState(student.fullName);
@@ -91,14 +96,11 @@ function EditStudentForm({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={() => !saving && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      onBackdropClick={() => !saving && onClose()}
     >
-      <div
-        className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <ModalPanel className="ui-elevated w-full max-w-md overflow-hidden rounded-3xl">
         <div className="flex items-center justify-between bg-primary px-5 py-4 text-white">
           <div>
             <h2 className="text-lg font-semibold">
@@ -122,7 +124,7 @@ function EditStudentForm({
 
         <form
           onSubmit={handleSubmit}
-          className="max-h-[75vh] space-y-4 overflow-y-auto p-5"
+          className="max-h-[75vh] space-y-4 overflow-y-auto p-5" data-lenis-prevent
         >
           {/* Form Number */}
           <div>
@@ -159,17 +161,17 @@ function EditStudentForm({
             <label className="mb-2 block text-sm font-semibold">
               {t.studentsPage.genderLabel}
             </label>
-            <select
+            <CustomSelect
               value={gender}
-              onChange={(event) =>
-                setGender(event.target.value as "BOY" | "GIRL")
-              }
+              onChange={(value) => setGender(value as "BOY" | "GIRL")}
               disabled={saving}
-              className="w-full rounded-xl bg-surface-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="BOY">{t.common.boy}</option>
-              <option value="GIRL">{t.common.girl}</option>
-            </select>
+              options={[
+                { value: "BOY", label: t.common.boy },
+                { value: "GIRL", label: t.common.girl },
+              ]}
+              ariaLabel={t.studentsPage.genderLabel}
+              triggerClassName="rounded-xl bg-surface-muted px-4 py-3 text-sm border-transparent"
+            />
           </div>
 
           {/* Address */}
@@ -237,8 +239,8 @@ function EditStudentForm({
             </LoadingButton>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }
 
@@ -247,14 +249,16 @@ export default function EditStudentModal({
   onClose,
   onSave,
 }: EditStudentModalProps) {
-  if (!student) return null;
-
   return (
-    <EditStudentForm
-      key={`${student.id}-${student.formNumber}-${student.parentWhatsApp}-${student.fullName}`}
-      student={student}
-      onClose={onClose}
-      onSave={onSave}
-    />
+    <AnimatePresence>
+      {student && (
+        <EditStudentForm
+          key={`${student.id}-${student.formNumber}-${student.parentWhatsApp}-${student.fullName}`}
+          student={student}
+          onClose={onClose}
+          onSave={onSave}
+        />
+      )}
+    </AnimatePresence>
   );
 }

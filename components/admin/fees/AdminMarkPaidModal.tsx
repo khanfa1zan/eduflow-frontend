@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { AdminFeeStudent } from "./AdminFeesList";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import LoadingButton from "@/components/ui/LoadingButton";
 
 export interface AdminFeeMonth {
@@ -26,6 +28,7 @@ export default function AdminMarkPaidModal({
   onConfirm,
 }: AdminMarkPaidModalProps) {
   const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
+  useScrollLock(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -55,24 +58,27 @@ export default function AdminMarkPaidModal({
       setError("");
       await onConfirm(monthsToPay);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to mark fees as paid.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to mark course fees as paid.",
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
-      onClick={() => !submitting && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
+      onBackdropClick={() => !submitting && onClose()}
     >
-      <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface p-5 sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
+      <ModalPanel
+        className="ui-elevated max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl p-6 sm:rounded-3xl"
       >
         <div className="mb-5 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-bold">Mark Fees as Paid</h2>
+            <h2 className="text-lg font-bold">Mark Course Fees as Paid</h2>
             <p className="mt-1 text-sm text-text-muted">
               {student.fullName}
             </p>
@@ -90,7 +96,9 @@ export default function AdminMarkPaidModal({
 
         <div className="mb-5 rounded-xl bg-surface-muted p-4">
           <p className="text-sm font-medium text-text-secondary">Select pending months</p>
-          <p className="mt-1 text-xs text-text-muted">Monthly fee: ₹{MONTHLY_FEE}</p>
+          <p className="mt-1 text-xs text-text-muted">
+            Monthly course fee: ₹{MONTHLY_FEE}
+          </p>
 
           <div className="mt-4 space-y-3">
             {overdueMonths.map((month) => (
@@ -143,12 +151,12 @@ export default function AdminMarkPaidModal({
             loadingText="Submitting..."
             disabled={selectedMonths.length === 0}
             onClick={handleConfirm}
-            className="flex-1 rounded-xl bg-primary py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="ui-btn-primary flex-1 rounded-xl py-3 text-sm font-semibold disabled:opacity-40"
           >
             Confirm Payment
           </LoadingButton>
         </div>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

@@ -1,18 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, Users } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
+import { CalendarDays, Pencil, Search, Users } from "lucide-react";
 import { apiRequest, ApiError } from "@/lib/api/api-client";
 import { SUNDAY_HOLIDAY_MESSAGE } from "@/components/ui/AttendanceDatePicker";
 import { speakAttendanceConfirmation } from "@/lib/speech/attendanceVoice";
 import LoadingButton from "@/components/ui/LoadingButton";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import {
   CardSkeleton,
   LoadingReveal,
   TableSkeleton,
 } from "@/components/ui/Skeleton";
+import {
+  DRESS_CODE_OPTIONS,
+  formatDressCodeIssue,
+} from "@/lib/constants/dressCode";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useToast } from "@/providers/ToastProvider";
+import EditAttendanceModal, {
+  type EditStudent,
+} from "@/components/teacher/attendance/EditAttendanceModal";
 
 type AttendanceStatus = "PRESENT" | "ABSENT" | null;
 type Gender = "BOY" | "GIRL";
@@ -50,11 +60,6 @@ interface AdminMarkAttendanceProps {
   batchId: number;
 }
 
-const uniformOptions: Record<Gender, string[]> = {
-  BOY: ["KURTA", "PJAMA", "IMAMA", "ID_CARD"],
-  GIRL: ["SCARF", "SHALWAR", "KAMIZ", "ID_CARD"],
-};
-
 function getLocalDate() {
   const today = new Date();
   const year = today.getFullYear();
@@ -68,7 +73,7 @@ function isSunday(date: string): boolean {
 }
 
 export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProps) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,9 +81,10 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("ALL");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [selectedIssues, setSelectedIssues] = useState<string[]>([]);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  useScrollLock(Boolean(selectedStudent));
   const [formattedDate, setFormattedDate] = useState("");
   const [formattedDay, setFormattedDay] = useState("");
 
@@ -115,15 +121,15 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
       );
 
       const date = new Date();
-      const locale = language === "ur" ? "ur-PK" : "en-GB";
+      const locale = "en-GB";
       setFormattedDate(date.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }));
-      setFormattedDay(date.toLocaleDateString(language === "ur" ? "ur-PK" : "en-US", { weekday: "long" }));
+      setFormattedDay(date.toLocaleDateString("en-US", { weekday: "long" }));
     } catch {
       setError(t.attendancePage.failedLoadAttendance);
     } finally {
       setLoading(false);
     }
-  }, [batchId, language, t.attendancePage.failedLoadAttendance]);
+  }, [batchId, t.attendancePage.failedLoadAttendance]);
 
   useEffect(() => {
     void loadAttendance();
@@ -181,7 +187,7 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
 
     const unmarked = pendingStudents.filter((s) => s.status === null);
     if (unmarked.length > 0) {
-      const validationMessage = `Baraye meherbani sabhi talaba ki attendance mark karein. Baqi: ${unmarked.length}`;
+      const validationMessage = `Please mark attendance for all students. Remaining: ${unmarked.length}`;
       setError(validationMessage);
       showToast({
         variant: "error",
@@ -238,15 +244,24 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
     }
   }
 
-  const filteredStudents = students.filter((s) => {
-    const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase());
-    const matchesFilter =
-      filter === "ALL" ||
-      (filter === "PRESENT" && s.status === "PRESENT") ||
-      (filter === "ABSENT" && s.status === "ABSENT") ||
-      (filter === "UNIFORM" && s.uniformIssues.length > 0);
-    return matchesSearch && matchesFilter;
-  });
+  const editStudents: EditStudent[] = students
+    .filter((s) => s.alreadyMarked && s.status !== null)
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      gender: s.gender,
+      status: s.status as "PRESENT" | "ABSENT",
+      uniformIssues: s.uniformIssues,
+      originalStatus: s.status as "PRESENT" | "ABSENT",
+      originalUniformIssues: s.uniformIssues,
+      hasExistingRecord: true,
+    }));
+
+  const hasSubmittedAttendance = students.some((s) => s.alreadyMarked);
+
+  const filteredStudents = students.filter((s) =>
+    s.name.toLowerCase().includes(search.toLowerCase()),
+  );
 
   const pendingCount = students.filter((s) => !s.alreadyMarked).length;
 
@@ -274,7 +289,7 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
     <LoadingReveal>
       <section className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <div className="ui-card flex items-center gap-3.5 rounded-2xl p-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
               <CalendarDays size={20} />
             </span>
@@ -287,7 +302,7 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-border bg-surface p-3 shadow-sm">
+          <div className="ui-card grid grid-cols-3 gap-2 rounded-2xl p-3">
             <div className="flex flex-col justify-center rounded-xl bg-surface-muted/70 px-3 py-2.5">
               <p className="flex items-center gap-1 text-[11px] font-medium text-text-muted">
                 <Users size={12} className="text-primary" />
@@ -319,39 +334,46 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
         {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
         {success && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">{success}</p>}
 
-        <div className="flex gap-2">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t.attendancePage.searchStudentPlaceholder}
-            className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-3 text-sm outline-none focus:border-primary"
-          />
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="w-32 rounded-xl border border-border bg-surface px-2 text-sm outline-none focus:border-primary"
+        {/* Search + Edit Today's Attendance button — matching View Attendance layout */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <div className="relative w-full lg:flex-1 lg:min-w-0">
+            <Search
+              size={16}
+              className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t.attendancePage.searchStudentPlaceholder}
+              className="ui-input h-11 w-full rounded-xl pe-4 ps-10 text-[14px] font-normal placeholder:text-text-muted/75"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setEditModalOpen(true)}
+            disabled={!hasSubmittedAttendance || holiday}
+            className="att-glass-action-btn flex h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 lg:w-[28%] lg:min-w-[230px]"
           >
-            <option value="ALL">{t.attendancePage.filterAll}</option>
-            <option value="PRESENT">{t.attendancePage.filterPresent}</option>
-            <option value="ABSENT">{t.attendancePage.filterAbsent}</option>
-            <option value="UNIFORM">{t.attendancePage.filterUniform}</option>
-          </select>
+            <Pencil size={15} />
+            {t.attendancePage.editTodayAttendance}
+          </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
+        <div className="ui-card overflow-x-auto rounded-2xl">
           <table className="w-full min-w-[390px] text-start sm:min-w-full">
             <thead className="bg-[#F0FAF5]">
               <tr className="text-xs font-bold">
                 <th className="sticky start-0 z-10 w-[145px] min-w-[145px] max-w-[165px] border-e border-border bg-[#F0FAF5] px-3 py-5 sm:w-auto sm:max-w-none">
                   {t.attendancePage.colName}
                 </th>
-                <th className="w-[72px] min-w-[72px] px-2 py-5 text-center text-primary sm:w-auto">
+                <th className="w-[72px] min-w-[72px] px-2 py-5 text-left text-primary sm:w-auto">
                   {t.attendancePage.colPresent}
                 </th>
-                <th className="w-[72px] min-w-[72px] px-2 py-5 text-center text-rose-600 sm:w-auto">
+                <th className="w-[72px] min-w-[72px] px-2 py-5 text-left text-rose-600 sm:w-auto">
                   {t.attendancePage.colAbsent}
                 </th>
-                <th className="min-w-[100px] px-2 py-5 text-center text-amber-700 sm:w-auto">
+                <th className="min-w-[100px] px-2 py-5 text-left text-amber-700 sm:w-auto">
                   {t.attendancePage.colUniformIssue}
                 </th>
               </tr>
@@ -363,7 +385,10 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
                     <p className="text-sm font-bold">{student.name}</p>
                     {student.uniformIssues.length > 0 && (
                       <p className="mt-1 text-[10px] font-semibold text-amber-700">
-                        {t.attendancePage.missingPrefix} {student.uniformIssues.join(", ")}
+                        {t.attendancePage.missingPrefix}{" "}
+                        {student.uniformIssues
+                          .map(formatDressCodeIssue)
+                          .join(", ")}
                       </p>
                     )}
                     {student.alreadyMarked && (
@@ -404,7 +429,7 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
                     <button
                       disabled={holiday || student.alreadyMarked}
                       onClick={() => openUniformPopup(student)}
-                      aria-label={`Select uniform issues for ${student.name}`}
+                      aria-label={`Select dress code issues for ${student.name}`}
                       className={`size-9 rounded-xl border-2 text-lg ${
                         student.uniformIssues.length > 0
                           ? "border-amber-500 bg-amber-500 text-white"
@@ -429,7 +454,7 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
           isLoading={submitting}
           loadingText={t.common.submitting}
           disabled={holiday || pendingCount === 0}
-          className="w-full rounded-2xl bg-primary px-4 py-5 text-base font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="ui-btn-primary w-full rounded-2xl px-4 py-4 text-base font-bold disabled:opacity-50"
         >
           {holiday
             ? t.attendancePage.sundayUnavailableButton
@@ -438,9 +463,17 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
               : `✓ ${t.attendancePage.submitBatchAttendance}`}
         </LoadingButton>
 
+        <AnimatePresence>
         {selectedStudent && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl">
+          <ModalOverlay
+            key="admin-uniform-dialog"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            onBackdropClick={() => setSelectedStudent(null)}
+          >
+            <ModalPanel
+              ariaLabel={t.attendancePage.uniformModalTitle}
+              className="ui-elevated w-full max-w-md rounded-3xl p-6"
+            >
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-lg font-bold">{t.attendancePage.uniformModalTitle}</h2>
@@ -452,15 +485,15 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
               </div>
               <p className="mb-3 mt-5 text-sm font-semibold">{t.attendancePage.selectMissingUniform}</p>
               <div className="space-y-3">
-                {uniformOptions[selectedStudent.gender].map((item) => (
-                  <label key={item} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3">
+                {DRESS_CODE_OPTIONS.map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3">
                     <input
                       type="checkbox"
-                      checked={selectedIssues.includes(item)}
-                      onChange={() => toggleUniformItem(item)}
+                      checked={selectedIssues.includes(option.value)}
+                      onChange={() => toggleUniformItem(option.value)}
                       className="size-4 accent-[#0F5A3E]"
                     />
-                    <span className="text-sm font-medium">{item.replace("_", " ")}</span>
+                    <span className="text-sm font-medium">{option.label}</span>
                   </label>
                 ))}
               </div>
@@ -478,9 +511,27 @@ export default function AdminMarkAttendance({ batchId }: AdminMarkAttendanceProp
                   {t.common.save}
                 </button>
               </div>
-            </div>
-          </div>
+            </ModalPanel>
+          </ModalOverlay>
         )}
+        </AnimatePresence>
+
+        {/* Edit Attendance Modal */}
+        <AnimatePresence>
+          {editModalOpen && (
+            <EditAttendanceModal
+              key="admin-mark-attendance-edit-modal"
+              batchId={batchId}
+              date={today}
+              students={editStudents}
+              onClose={() => setEditModalOpen(false)}
+              onSaved={() => {
+                setEditModalOpen(false);
+                void loadAttendance();
+              }}
+            />
+          )}
+        </AnimatePresence>
       </section>
     </LoadingReveal>
   );

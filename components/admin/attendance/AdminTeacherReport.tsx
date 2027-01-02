@@ -34,8 +34,8 @@ function formatDate(dateStr: string, locale: string): string {
 }
 
 export default function AdminTeacherReport({ batchId }: AdminTeacherReportProps) {
-  const { language, t } = useLanguage();
-  const locale = language === "ur" ? "ur-PK" : "en-IN";
+  const { t } = useLanguage();
+  const locale = "en-IN";
   const [month, setMonth] = useState(getCurrentMonth());
   const [records, setRecords] = useState<TeacherAttendanceRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,7 +58,11 @@ export default function AdminTeacherReport({ batchId }: AdminTeacherReportProps)
         setRecords(response);
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load teacher attendance.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load instructor attendance.",
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -99,10 +103,8 @@ export default function AdminTeacherReport({ batchId }: AdminTeacherReportProps)
 
       {!loading && records.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-xs font-medium text-text-muted">
-              {language === "ur" ? "استاد" : "Teacher"}
-            </p>
+          <div className="ui-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-text-muted">Instructor</p>
             <p className="mt-1 text-sm font-bold text-text-primary truncate">
               {teacherName ?? "—"}
             </p>
@@ -132,11 +134,11 @@ export default function AdminTeacherReport({ batchId }: AdminTeacherReportProps)
         </div>
       ) : (
         <LoadingReveal>
-          <div className="overflow-hidden rounded-xl border border-border bg-surface">
-            <div className="grid grid-cols-3 gap-2 bg-surface-muted px-4 py-3 text-xs font-bold uppercase tracking-wide text-text-muted">
-              <div>{t.attendancePage.dateCol}</div>
-              <div>{language === "ur" ? "استاد" : "Teacher"}</div>
-              <div className="text-right">{t.attendancePage.statusCol}</div>
+          <div className="ui-card overflow-hidden rounded-2xl">
+            <div className="grid grid-cols-3 gap-2 bg-surface-muted px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted">
+              <div className="text-left">{t.attendancePage.dateCol}</div>
+              <div className="text-left">Instructor</div>
+              <div className="text-left">{t.attendancePage.statusCol}</div>
             </div>
 
             {records.map((record) => (
@@ -170,7 +172,7 @@ export default function AdminTeacherReport({ batchId }: AdminTeacherReportProps)
           </div>
 
           <p className="mt-2 text-xs text-text-muted">
-            {records.length} {language === "ur" ? "ریکارڈز ملے" : "records found"}
+            {records.length} records found
           </p>
         </LoadingReveal>
       )}

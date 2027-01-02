@@ -1,5 +1,7 @@
 "use client";
 
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface AdminStudentQRModalProps {
@@ -15,19 +17,18 @@ export default function AdminStudentQRModal({
   qrToken,
   onClose,
 }: AdminStudentQRModalProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  useScrollLock(true);
 
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrToken)}`;
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
+    <ModalOverlay
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      backdropClassName="bg-black/60 backdrop-blur-sm"
+      onBackdropClick={onClose}
     >
-      <div
-        className="w-full max-w-xs rounded-2xl bg-surface p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <ModalPanel className="ui-elevated w-full max-w-xs rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">
             {t.studentsPage.qrModalTitle}
@@ -74,7 +75,7 @@ export default function AdminStudentQRModal({
         >
           {t.common.close}
         </button>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

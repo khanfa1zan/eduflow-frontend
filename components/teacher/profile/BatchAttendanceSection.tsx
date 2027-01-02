@@ -70,8 +70,8 @@ export default function BatchAttendanceSection({
   onMonthChange,
   onSelectBatch,
 }: BatchAttendanceSectionProps) {
-  const { language, t } = useLanguage();
-  const locale = language === "ur" ? "ur-PK" : "en-IN";
+  const { t } = useLanguage();
+  const locale = "en-IN";
 
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -149,7 +149,7 @@ export default function BatchAttendanceSection({
             })}
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="ui-card rounded-2xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold">
@@ -203,7 +203,7 @@ export default function BatchAttendanceSection({
                         return (
                           <th
                             key={item.attendanceDate}
-                            className="min-w-[58px] border-b border-border px-2 py-3"
+                            className="min-w-[58px] border-b border-border px-2 py-3 text-left"
                           >
                             <div className="text-xs font-semibold">
                               {date.day}

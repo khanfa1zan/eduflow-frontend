@@ -37,7 +37,7 @@ export default function AttendanceScreen() {
   const { showToast } = useToast();
   const { t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<AttendanceTab>("MARK");
+  const [activeTab, setActiveTab] = useState<AttendanceTab>("QR");
   const [teacherMarked, setTeacherMarked] = useState(false);
   const [highlightTeacherCard, setHighlightTeacherCard] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -155,9 +155,9 @@ export default function AttendanceScreen() {
   }
 
   const tabs: { label: string; value: AttendanceTab }[] = [
+    { label: t.attendancePage.tabQr, value: "QR" },
     { label: t.attendancePage.tabMark, value: "MARK" },
     { label: t.attendancePage.tabView, value: "VIEW" },
-    { label: t.attendancePage.tabQr, value: "QR" },
   ];
 
   return (
@@ -196,7 +196,7 @@ export default function AttendanceScreen() {
           }`}
         >
           <p className="text-sm font-semibold text-text-primary">
-            {user?.fullName ?? t.common.teacherRole} {t.common.hazratSuffix},{" "}
+            {user?.fullName ?? t.common.teacherRole},{" "}
             {t.attendancePage.markAttendancePrompt}
           </p>
 
@@ -246,15 +246,15 @@ export default function AttendanceScreen() {
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>
       )}
 
-      <div className="grid grid-cols-3 rounded-xl bg-surface-muted p-1">
+      <div className="ui-segment-track grid grid-cols-3 gap-1 rounded-xl p-1">
         {tabs.map((tab) => (
           <button
             key={tab.value}
             onClick={() => setActiveTab(tab.value)}
-            className={`rounded-lg px-1 py-3 text-xs font-medium transition sm:text-sm ${
+            className={`rounded-lg px-2 py-2.5 text-xs font-medium transition sm:text-sm ${
               activeTab === tab.value
-                ? "bg-primary text-white shadow-sm"
-                : "text-text-muted"
+                ? "ui-segment-active font-semibold"
+                : "text-text-muted hover:text-text-primary"
             }`}
           >
             {tab.label}

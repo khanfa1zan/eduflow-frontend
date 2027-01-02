@@ -1,5 +1,8 @@
 "use client";
 
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
+
 interface AdminPaymentSuccessModalProps {
   studentName: string;
   amountPaid: number;
@@ -15,6 +18,7 @@ export default function AdminPaymentSuccessModal({
   remainingAmount,
   onClose,
 }: AdminPaymentSuccessModalProps) {
+  useScrollLock(true);
   const paymentDate = new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
     month: "long",
@@ -22,8 +26,10 @@ export default function AdminPaymentSuccessModal({
   }).format(new Date());
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-2xl bg-surface p-6 sm:rounded-2xl">
+    <ModalOverlay
+      className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center sm:p-4"
+    >
+      <ModalPanel className="ui-elevated w-full max-w-md rounded-t-3xl p-6 sm:rounded-3xl">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">
           ✓
         </div>
@@ -31,7 +37,7 @@ export default function AdminPaymentSuccessModal({
         <div className="mt-4 text-center">
           <h2 className="text-xl font-bold">Payment Recorded</h2>
           <p className="mt-1 text-sm text-text-muted">
-            Fee payment recorded for {studentName}
+            Course fee payment recorded for {studentName}
           </p>
         </div>
 
@@ -58,11 +64,11 @@ export default function AdminPaymentSuccessModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white"
+          className="ui-btn-primary mt-5 w-full rounded-xl py-3 text-sm font-semibold"
         >
           Done
         </button>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

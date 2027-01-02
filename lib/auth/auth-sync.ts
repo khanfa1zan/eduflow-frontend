@@ -23,7 +23,7 @@ export type AuthSyncMessage =
         name: string;
     };
 
-const CHANNEL_NAME = "madrasa-auth";
+const CHANNEL_NAME = "eduflow-auth";
 
 let channel: BroadcastChannel | null = null;
 

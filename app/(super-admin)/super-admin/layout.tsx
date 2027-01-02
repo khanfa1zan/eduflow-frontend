@@ -8,11 +8,9 @@ export default function SuperAdminLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <SuperAdminNavbar />
-
-      <main className="">{children}</main>
-
+      <main className="pb-28 pt-1">{children}</main>
       <SuperAdminBottomNav />
     </div>
   );

@@ -63,7 +63,7 @@ export default function TeacherAttendanceReport({
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to load teacher attendance.",
+          : "Unable to load instructor attendance.",
       );
     } finally {
       setLoading(false);
@@ -120,11 +120,11 @@ export default function TeacherAttendanceReport({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-text-primary">
-            Teacher Attendance
+          <h2 className="font-heading text-[20px] font-semibold tracking-tight text-text-primary">
+            Instructor Attendance
           </h2>
           <p className="mt-1 text-xs text-text-muted">
-            Batch-wise and date-wise teacher attendance records
+            Course batch-wise and date-wise instructor attendance records
           </p>
         </div>
 
@@ -181,7 +181,7 @@ export default function TeacherAttendanceReport({
           rows={3}
           columns={6}
           hasSearch={false}
-          label="Loading teacher attendance..."
+          label="Loading instructor attendance..."
         />
       ) : error ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -196,24 +196,24 @@ export default function TeacherAttendanceReport({
         </div>
       ) : teachers.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-text-muted">
-          No teacher attendance records found for this batch.
+          No instructor attendance records found for this course batch.
         </div>
       ) : filterMode === "DATE" && dateSummary ? (
         <LoadingReveal className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm">
+            <div className="att-glass-neutral rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
-                  Teachers
+                  Instructors
                 </p>
                 <Users size={15} className="hidden text-primary sm:block" />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-text-primary">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-text-primary">
                 {dateSummary.rows.length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 shadow-sm">
+            <div className="att-glass-present rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-dark">
                   Present
@@ -223,19 +223,19 @@ export default function TeacherAttendanceReport({
                   className="hidden text-primary sm:block"
                 />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-primary">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-primary">
                 {dateSummary.present}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3.5 shadow-sm">
+            <div className="att-glass-absent rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">
                   Absent
                 </p>
                 <UserX size={15} className="hidden text-rose-600 sm:block" />
               </div>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-rose-600">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-rose-600">
                 {dateSummary.absent}
               </p>
             </div>
@@ -250,11 +250,11 @@ export default function TeacherAttendanceReport({
               {dateSummary.rows.map((row) => (
                 <article
                   key={row.teacherId}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
+                  className="ui-card ui-card-hover flex items-center justify-between gap-3 rounded-2xl p-4"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-text-primary">
-                      {row.teacherName} Hazrat
+                    <h3 className="truncate text-sm font-semibold text-text-primary">
+                      {row.teacherName}
                     </h3>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-text-muted">
                       <CalendarDays size={13} />
@@ -272,15 +272,15 @@ export default function TeacherAttendanceReport({
                   </div>
 
                   {row.status === "PRESENT" ? (
-                    <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                    <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
                       PRESENT
                     </span>
                   ) : row.status === "ABSENT" ? (
-                    <span className="shrink-0 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">
+                    <span className="shrink-0 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
                       ABSENT
                     </span>
                   ) : row.status === "H" ? (
-                    <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600">
+                    <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
                       HOLIDAY
                     </span>
                   ) : (
@@ -296,29 +296,29 @@ export default function TeacherAttendanceReport({
       ) : (
         <LoadingReveal className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm">
+            <div className="att-glass-neutral rounded-2xl p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
-                Teachers
+                Instructors
               </p>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-text-primary">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-text-primary">
                 {monthlyTotals.totalTeachers}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 shadow-sm">
+            <div className="att-glass-present rounded-2xl p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-dark">
                 Present
               </p>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-primary">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-primary">
                 {monthlyTotals.present}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3.5 shadow-sm">
+            <div className="att-glass-absent rounded-2xl p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-700">
                 Absent
               </p>
-              <p className="mt-1.5 text-2xl font-bold tabular-nums text-rose-600">
+              <p className="mt-1.5 text-2xl font-semibold tabular-nums text-rose-600">
                 {monthlyTotals.absent}
               </p>
             </div>
@@ -338,12 +338,12 @@ export default function TeacherAttendanceReport({
             return (
               <article
                 key={teacher.teacherId}
-                className="overflow-hidden rounded-xl border border-border bg-surface p-4"
+                className="ui-card overflow-hidden rounded-2xl p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-bold">
-                      {teacher.teacherName} Hazrat
+                    <h3 className="text-sm font-semibold">
+                      {teacher.teacherName}
                     </h3>
                     <p className="mt-1 text-xs text-text-muted">
                       {teacher.batchName}
@@ -381,7 +381,7 @@ export default function TeacherAttendanceReport({
                             return (
                               <th
                                 key={item.attendanceDate}
-                                className="min-w-[55px] border-b border-border px-2 py-3"
+                                className="min-w-[55px] border-b border-border px-2 py-3 text-left"
                               >
                                 <div className="text-xs">{date.getDate()}</div>
                                 <div className="mt-1 text-[10px] font-normal text-text-muted">
@@ -415,7 +415,7 @@ export default function TeacherAttendanceReport({
                                   </span>
                                 ) : (
                                   <span
-                                    className={`inline-flex min-w-[32px] justify-center rounded-md px-2 py-1 text-[10px] font-bold ${
+                                    className={`inline-flex min-w-[32px] justify-center rounded-md px-2 py-1 text-[10px] font-semibold ${
                                       item.status === "PRESENT"
                                         ? "bg-green-100 text-green-700"
                                         : item.status === "ABSENT"

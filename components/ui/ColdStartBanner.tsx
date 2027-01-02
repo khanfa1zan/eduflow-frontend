@@ -33,7 +33,7 @@ export default function ColdStartBanner() {
           transition={{ duration: shouldReduceMotion ? 0.1 : 0.2 }}
           className="fixed inset-x-0 top-4 z-[160] flex justify-center px-4 pointer-events-none"
         >
-          <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-[#0F5A3E]/25 bg-surface px-4 py-3 text-sm font-medium text-text-primary shadow-xl">
+          <div className="ui-elevated pointer-events-auto flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-text-primary">
             <Spinner size="sm" className="text-primary" />
             <span>{t.common.coldStartMessage}</span>
           </div>

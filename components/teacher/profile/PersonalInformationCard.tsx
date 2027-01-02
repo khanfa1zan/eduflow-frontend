@@ -17,7 +17,7 @@ export default function PersonalInformationCard({
   const { t } = useLanguage();
 
   return (
-    <section className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+    <section className="ui-card rounded-2xl p-5">
       <h2 className="text-base font-bold">
         {t.profilePage.personalInformation}
       </h2>
@@ -39,7 +39,7 @@ export default function PersonalInformationCard({
 
         <div>
           <p className="text-xs text-text-muted">
-            {t.profilePage.madrasaLabel}
+            {t.profilePage.instituteLabel}
           </p>
           <p className="mt-1 text-sm font-medium">{address}</p>
         </div>

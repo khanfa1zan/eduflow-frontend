@@ -208,7 +208,7 @@ export function ProfileSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading batch attendance..."
+      aria-label="Loading course batch attendance..."
       className="space-y-4"
     >
       <span className="sr-only">Loading batch attendance...</span>
@@ -245,7 +245,7 @@ export function DashboardSkeleton({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading assigned batches..."
+        aria-label="Loading assigned course batches..."
         className="space-y-3"
       >
         <span className="sr-only">Loading assigned batches...</span>
@@ -267,7 +267,7 @@ export function DashboardSkeleton({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading batches..."
+        aria-label="Loading course batches..."
         className="space-y-3"
       >
         <span className="sr-only">Loading batches...</span>
@@ -283,7 +283,7 @@ export function DashboardSkeleton({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading fee records..."
+        aria-label="Loading course fee records..."
         className="space-y-4"
       >
         <span className="sr-only">Loading fee records...</span>

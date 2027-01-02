@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import LoadingButton from "@/components/ui/LoadingButton";
+import CustomSelect from "@/components/ui/CustomSelect";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 export interface AdminEditStudentData {
@@ -25,6 +28,7 @@ export default function AdminEditStudentModal({
   onSubmit,
 }: AdminEditStudentModalProps) {
   const { t } = useLanguage();
+  useScrollLock(true);
   const [fullName, setFullName] = useState(student.fullName);
   const [address, setAddress] = useState(student.address);
   const [parentWhatsApp, setParentWhatsApp] = useState(
@@ -66,14 +70,11 @@ export default function AdminEditStudentModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
-      onClick={() => !isSaving && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4"
+      onBackdropClick={() => !isSaving && onClose()}
     >
-      <div
-        className="my-auto w-full max-w-md rounded-2xl bg-surface shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <ModalPanel className="ui-elevated my-auto w-full max-w-md overflow-hidden rounded-3xl">
         <div className="flex items-center justify-between bg-primary px-5 py-4 text-white">
           <div>
             <h2 className="text-lg font-semibold">{t.studentsPage.editModalTitle}</h2>
@@ -115,15 +116,17 @@ export default function AdminEditStudentModal({
             <label className="mb-1 block text-sm font-semibold">
               {t.studentsPage.genderLabel} *
             </label>
-            <select
+            <CustomSelect
               value={gender}
-              onChange={(e) => setGender(e.target.value as "BOY" | "GIRL")}
+              onChange={(value) => setGender(value as "BOY" | "GIRL")}
               disabled={isSaving}
-              className="w-full rounded-xl bg-surface-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="BOY">{t.common.boy}</option>
-              <option value="GIRL">{t.common.girl}</option>
-            </select>
+              options={[
+                { value: "BOY", label: t.common.boy },
+                { value: "GIRL", label: t.common.girl },
+              ]}
+              ariaLabel={t.studentsPage.genderRequired}
+              triggerClassName="rounded-xl bg-surface-muted px-4 py-3 text-sm border-transparent"
+            />
           </div>
 
           <div>
@@ -194,7 +197,7 @@ export default function AdminEditStudentModal({
             </LoadingButton>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

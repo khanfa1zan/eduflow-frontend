@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
   Bell,
@@ -14,7 +15,8 @@ import { useRouter } from "next/navigation";
 import { useAppDispatch } from "@/lib/store/hooks";
 import { logoutUser } from "@/lib/store/features/auth/authThunks";
 import EditProfileModal from "@/components/teacher/profile/EditProfileModal";
-import LanguageToggle from "@/components/ui/LanguageToggle";
+import ChangePasswordModal from "@/components/teacher/profile/ChangePasswordModal";
+import EduFlowBrandMark from "@/components/ui/EduFlowBrandMark";
 import { apiRequest } from "@/lib/api/api-client";
 import { useLanguage } from "@/providers/LanguageProvider";
 
@@ -40,6 +42,7 @@ export default function SuperAdminNavbar() {
   const dispatch = useAppDispatch();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
@@ -70,7 +73,7 @@ export default function SuperAdminNavbar() {
     };
 
     window.addEventListener(
-      "madrasa:registration-requests-updated",
+      "eduflow:registration-requests-updated",
       handleCountUpdate,
     );
 
@@ -80,7 +83,7 @@ export default function SuperAdminNavbar() {
     return () => {
       clearInterval(interval);
       window.removeEventListener(
-        "madrasa:registration-requests-updated",
+        "eduflow:registration-requests-updated",
         handleCountUpdate,
       );
     };
@@ -130,109 +133,130 @@ export default function SuperAdminNavbar() {
 
   return (
     <>
-      <header className="relative z-40 border-b border-border bg-surface/95 backdrop-blur-xl">
-        <div className="flex h-16 items-center justify-between fix">
+      <header className="ui-header sticky top-0 z-50">
+        <div className="fix flex h-14 items-center justify-between gap-3 sm:h-16">
           {/* Brand */}
-          {/* <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white">
-              M
-            </div>
+          <Link
+            href="/super-admin"
+            aria-label="Go to Overview"
+            className="flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <EduFlowBrandMark size="sm" />
 
-            <div>
-              <h1 className="text-sm font-bold text-text-primary sm:text-base">
-                {t.common.madrasaName}
+            <div className="min-w-0 leading-tight">
+              <h1 className="truncate text-sm font-semibold tracking-tight text-text-primary">
+                {t.common.instituteName}
               </h1>
-              <p className="text-[10px] text-text-muted sm:text-xs">
+              <p className="hidden truncate text-[11px] text-text-muted sm:block">
                 {t.common.managementSystem}
               </p>
             </div>
-          </div> */}
+          </Link>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageToggle />
-
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/super-admin/registration-requests"
               prefetch
               aria-label={t.nav.registrationRequests}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-text-muted transition hover:bg-background hover:text-primary"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition hover:border-[#c2d4cb] hover:bg-surface-muted hover:text-text-primary"
             >
-              <Bell size={21} strokeWidth={1.8} />
+              <Bell size={17} strokeWidth={1.9} />
               {pendingRequestsCount > 0 && (
-                <span className="absolute end-0 top-0 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -end-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">
                   {pendingRequestsCount > 99 ? "99+" : pendingRequestsCount}
                 </span>
               )}
             </Link>
-          </div>
 
-          <div className="relative" ref={profileRef}>
-            <button
-              type="button"
-              onClick={() => setIsProfileOpen((prev) => !prev)}
-              aria-expanded={isProfileOpen}
-              aria-label="Open profile menu"
-              className="flex items-center gap-2 rounded-full border border-border p-1.5 transition hover:bg-background"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white">
-                <UserRound size={17} />
-              </span>
+            <div className="relative" ref={profileRef}>
+              <button
+                type="button"
+                onClick={() => setIsProfileOpen((prev) => !prev)}
+                aria-expanded={isProfileOpen}
+                aria-label="Open profile menu"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-1.5 pe-2 transition hover:border-[#c2d4cb] hover:bg-surface-muted"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white">
+                  <UserRound size={14} />
+                </span>
 
-              <ChevronDown
-                size={15}
-                className={`hidden text-text-muted transition-transform sm:block ${isProfileOpen ? "rotate-180" : ""
+                <ChevronDown
+                  size={14}
+                  className={`hidden text-text-muted transition-transform sm:block ${
+                    isProfileOpen ? "rotate-180 text-text-primary" : ""
                   }`}
-              />
-            </button>
+                />
+              </button>
 
-            {isProfileOpen && (
-              <div className="absolute end-0 top-12 z-50 w-56 overflow-hidden rounded-xl border border-border bg-surface p-2 text-start shadow-xl">
-                <p className="px-3 py-2 text-xs font-semibold text-text-muted">
-                  {t.nav.myAccount}
-                </p>
+              {isProfileOpen && (
+                <div className="ui-elevated absolute end-0 top-11 z-50 w-52 overflow-hidden rounded-xl p-1.5 text-start">
+                  <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                    {t.nav.myAccount}
+                  </p>
 
-                <button
-                  type="button"
-                  onClick={handleEditProfile}
-                  disabled={isLoadingProfile}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm text-text-primary transition hover:bg-background disabled:opacity-50"
-                >
-                  <Settings size={17} />
-                  {isLoadingProfile ? t.common.loading : t.nav.editProfile}
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleEditProfile}
+                    disabled={isLoadingProfile}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm text-text-primary transition hover:bg-surface-muted disabled:opacity-50"
+                  >
+                    <Settings size={15} className="text-text-muted" />
+                    {isLoadingProfile ? t.common.loading : t.nav.editProfile}
+                  </button>
 
-                {/* <button
-                  type="button"
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm text-text-primary transition hover:bg-background"
-                >
-                  <LockKeyhole size={17} />
-                  {t.nav.resetPassword}
-                </button> */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      setIsChangePasswordOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm text-text-primary transition hover:bg-surface-muted"
+                  >
+                    <LockKeyhole size={15} className="text-text-muted" />
+                    {t.profilePage.changePassword}
+                  </button>
 
-                <div className="my-1 border-t border-border" />
+                  <div className="my-1 border-t border-border" />
 
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium text-red-600 transition hover:bg-red-50"
-                >
-                  <LogOut size={17} />
-                  {t.nav.signOut}
-                </button>
-              </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <LogOut size={15} />
+                    {t.nav.signOut}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
+      <AnimatePresence>
       {isEditProfileOpen && profile && (
         <EditProfileModal
+          key="sa-edit-profile"
           profile={profile}
           onClose={() => setIsEditProfileOpen(false)}
           onUpdated={setProfile}
         />
       )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+      {isChangePasswordOpen && (
+        <ChangePasswordModal
+          key="sa-change-password"
+          onClose={() => setIsChangePasswordOpen(false)}
+          onChanged={() => {
+            setIsChangePasswordOpen(false);
+            router.replace("/login");
+          }}
+        />
+      )}
+      </AnimatePresence>
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import EditProfileModal from "./EditProfileModal";
 
 import ProfileIdentityCard from "./ProfileIdentityCard";
@@ -168,7 +169,7 @@ export default function ProfileScreen() {
         }
         designation={t.profilePage.designation}
         teacherId={
-          profile ? `MT-${String(profile.id).padStart(3, "0")}` : "—"
+          profile ? `EF-${String(profile.id).padStart(3, "0")}` : "—"
         }
         batchCount={batches.length}
         daysConducted={presentDays}
@@ -191,7 +192,7 @@ export default function ProfileScreen() {
         fullName={profile?.fullName ?? t.common.loading}
         phone="—"
         email={profile?.email ?? t.common.loading}
-        address={t.common.madrasaName}
+        address={t.common.instituteName}
       />
 
       <FacultySettings
@@ -201,19 +202,26 @@ export default function ProfileScreen() {
         isSigningOut={isSigningOut}
       />
 
+      <AnimatePresence>
       {isEditProfileOpen && profile && (
         <EditProfileModal
+          key="teacher-edit-profile"
           profile={profile}
           onClose={() => setIsEditProfileOpen(false)}
           onUpdated={setProfile}
         />
       )}
+      </AnimatePresence>
+
+      <AnimatePresence>
       {isChangePasswordOpen && (
         <ChangePasswordModal
+          key="teacher-change-password"
           onClose={() => setIsChangePasswordOpen(false)}
           onChanged={handlePasswordChanged}
         />
       )}
+      </AnimatePresence>
     </div>
   );
 }

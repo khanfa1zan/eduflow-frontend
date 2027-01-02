@@ -46,26 +46,34 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <motion.div layout className="rounded-xl border border-green-100 bg-surface p-4">
-          <p className="text-xs font-medium text-text-muted">Paid</p>
+      <div className="grid grid-cols-2 gap-3.5">
+        <motion.div
+          layout
+          className="ui-card rounded-2xl border-emerald-200/70 p-4"
+        >
+          <p className="text-xs font-semibold text-text-muted">Paid</p>
           <motion.p
             key={paidCount}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-2 text-2xl font-bold text-green-700"
+            className="mt-2 text-2xl font-bold tabular-nums text-emerald-700"
           >
             {paidCount}
           </motion.p>
         </motion.div>
 
-        <motion.div layout className="rounded-xl border border-red-100 bg-surface p-4">
-          <p className="text-xs font-medium text-text-muted">Payment pending</p>
+        <motion.div
+          layout
+          className="ui-card rounded-2xl border-rose-200/70 p-4"
+        >
+          <p className="text-xs font-semibold text-text-muted">
+            Payment pending
+          </p>
           <motion.p
             key={overdueCount}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-2 text-2xl font-bold text-red-600"
+            className="mt-2 text-2xl font-bold tabular-nums text-rose-600"
           >
             {overdueCount}
           </motion.p>
@@ -77,19 +85,19 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search by student name..."
-        className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
+        className="ui-input w-full rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-muted/75"
       />
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="ui-segment-track grid grid-cols-3 gap-1 rounded-xl p-1">
         {filters.map((filter) => (
           <button
             key={filter.value}
             type="button"
             onClick={() => setActiveFilter(filter.value)}
-            className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
+            className={`rounded-lg px-2 py-2 text-xs font-medium transition sm:text-sm ${
               activeFilter === filter.value
-                ? "border-primary bg-primary text-white"
-                : "border-border bg-surface text-text-secondary"
+                ? "ui-segment-active font-semibold"
+                : "text-text-muted hover:text-text-primary"
             }`}
           >
             {filter.label} ({filter.count})
@@ -97,11 +105,11 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="grid grid-cols-9 gap-2 bg-surface-muted px-3 py-3 text-[10px] font-bold uppercase tracking-wide text-text-muted">
-          <div className="col-span-4">Student</div>
-          <div className="col-span-2">Status</div>
-          <div className="col-span-3 text-right">Action</div>
+      <div className="ui-card overflow-hidden rounded-2xl">
+        <div className="grid grid-cols-9 gap-2 border-b border-border bg-primary/[0.04] px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+          <div className="col-span-4 text-left">Student</div>
+          <div className="col-span-2 text-left">Status</div>
+          <div className="col-span-3 text-left">Action</div>
         </div>
 
         <AnimatePresence mode="popLayout" initial={false}>
@@ -113,7 +121,7 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
               exit={{ opacity: 0 }}
               className="px-4 py-10 text-center text-sm text-text-muted"
             >
-              No fee records found.
+              No course fee records found.
             </motion.div>
           ) : (
             filteredStudents.map((student) => {
@@ -126,7 +134,7 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -12 }}
                   transition={{ duration: 0.2 }}
-                  className="grid grid-cols-9 items-center gap-2 border-t border-border px-3 py-4"
+                  className="grid grid-cols-9 items-center gap-2 border-t border-border/70 px-4 py-4 transition-colors hover:bg-primary/[0.03]"
                 >
                   <div className="col-span-4 min-w-0">
                     <p className="truncate text-xs font-semibold">{student.fullName}</p>
@@ -142,7 +150,7 @@ export default function AdminFeesList({ students, onMarkPaid }: AdminFeesListPro
                       </span>
                     )}
                   </div>
-                  <div className="col-span-3 text-right">
+                  <div className="col-span-3 text-left">
                     {!isPaid ? (
                       <button
                         type="button"

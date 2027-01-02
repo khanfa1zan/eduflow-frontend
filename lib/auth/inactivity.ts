@@ -1,7 +1,7 @@
 "use client";
 
 export const INACTIVITY_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
-const LAST_ACTIVITY_STORAGE_KEY = "madrasa_last_activity_at";
+const LAST_ACTIVITY_STORAGE_KEY = "eduflow_last_activity_at";
 const ACTIVITY_WRITE_THROTTLE_MS = 30_000;
 
 let lastWriteTimestamp = 0;

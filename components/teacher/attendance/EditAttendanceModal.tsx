@@ -10,9 +10,15 @@ import AttendanceDatePicker, {
 } from "@/components/ui/AttendanceDatePicker";
 import LoadingButton from "@/components/ui/LoadingButton";
 import { speakAttendanceConfirmation } from "@/lib/speech/attendanceVoice";
+import {
+  DRESS_CODE_OPTIONS,
+  formatDressCodeIssue,
+} from "@/lib/constants/dressCode";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useToast } from "@/providers/ToastProvider";
+import { AnimatePresence } from "framer-motion";
 import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 
 type AttendanceStatus = "PRESENT" | "ABSENT";
 type Gender = "BOY" | "GIRL";
@@ -57,11 +63,6 @@ interface EditAttendanceModalProps {
   availableDates?: string[];
 }
 
-const uniformOptions: Record<Gender, string[]> = {
-  BOY: ["KURTA", "PAJAMA", "IMAMA", "ID_CARD"],
-  GIRL: ["SCARF", "SHALWAR", "KAMIZ", "ID_CARD"],
-};
-
 function formatDisplayDate(date: string, locale: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(locale, {
     day: "numeric",
@@ -87,9 +88,9 @@ export default function EditAttendanceModal({
   onSaved,
   availableDates = [],
 }: EditAttendanceModalProps) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
-  const locale = language === "ur" ? "ur-PK" : "en-IN";
+  const locale = "en-IN";
 
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [loadingDateChange, setLoadingDateChange] = useState(false);
@@ -244,7 +245,7 @@ export default function EditAttendanceModal({
 
     // Every eligible student must be marked PRESENT or ABSENT before submitting/saving.
     if (unmarkedStudents.length > 0) {
-      const validationMessage = `Baraye meherbani sabhi talaba ki attendance mark karein. Baqi: ${unmarkedStudents.length}`;
+      const validationMessage = `Please mark attendance for all students. Remaining: ${unmarkedStudents.length}`;
       setError(validationMessage);
       showToast({
         variant: "error",
@@ -341,20 +342,15 @@ export default function EditAttendanceModal({
   const absentCount = students.filter((s) => s.status === "ABSENT").length;
 
   return (
-    <>
-      <div
-        className="fixed inset-0 z-90 bg-black/60 backdrop-blur-[1px]"
-        onClick={submitting ? undefined : onClose}
-        aria-hidden="true"
-      />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.attendancePage.editAttendanceTitle}
-        className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto p-4"
+    <ModalOverlay
+      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto p-4"
+      backdropClassName="bg-black/60 backdrop-blur-[1px]"
+      onBackdropClick={submitting ? undefined : onClose}
+    >
+      <ModalPanel
+        ariaLabel={t.attendancePage.editAttendanceTitle}
+        className="ui-elevated my-auto flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-3xl"
       >
-        <div className="my-auto flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-2xl bg-surface shadow-2xl">
           {/* Header with Sunday-aware calendar date picker */}
           <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-border p-5">
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -362,7 +358,7 @@ export default function EditAttendanceModal({
                 <Pencil size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-bold text-text-primary">
+                <h2 className="font-heading text-base font-semibold text-text-primary">
                   {hasExistingRecords
                     ? t.attendancePage.editAttendanceTitle
                     : "Mark / Edit Attendance"}
@@ -453,21 +449,21 @@ export default function EditAttendanceModal({
           )}
 
           {/* Scrollable table body */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2" data-lenis-prevent>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full table-fixed">
                 <thead className="sticky top-0 z-10 bg-[#F0FAF5]">
-                  <tr className="text-xs font-bold">
+                  <tr className="text-xs font-semibold">
                     <th className="sticky start-0 z-10 w-1/4 border-e border-border bg-[#F0FAF5] px-3 py-3 text-start">
                       {t.attendancePage.colName}
                     </th>
-                    <th className="w-1/4 px-2 py-3 text-center text-primary">
+                    <th className="w-1/4 px-2 py-3 text-left text-primary">
                       {t.attendancePage.colPresent}
                     </th>
-                    <th className="w-1/4 px-2 py-3 text-center text-rose-600">
+                    <th className="w-1/4 px-2 py-3 text-left text-rose-600">
                       {t.attendancePage.colAbsent}
                     </th>
-                    <th className="w-1/4 px-2 py-3 text-center text-amber-700">
+                    <th className="w-1/4 px-2 py-3 text-left text-amber-700">
                       {t.attendancePage.colUniformIssue}
                     </th>
                   </tr>
@@ -485,7 +481,9 @@ export default function EditAttendanceModal({
                         {student.uniformIssues.length > 0 && (
                           <p className="mt-0.5 text-[10px] font-medium text-amber-700">
                             {t.attendancePage.missingPrefix}{" "}
-                            {student.uniformIssues.join(", ")}
+                            {student.uniformIssues
+                              .map(formatDressCodeIssue)
+                              .join(", ")}
                           </p>
                         )}
                       </td>
@@ -496,7 +494,7 @@ export default function EditAttendanceModal({
                           disabled={isHoliday || submitting || loadingDateChange}
                           onClick={() => updateStatus(student.id, "PRESENT")}
                           aria-label={`${student.name} present`}
-                          className={`size-9 rounded-xl border-2 text-lg font-bold transition ${
+                          className={`size-9 rounded-xl border-2 text-lg font-semibold transition ${
                             student.status === "PRESENT"
                               ? "border-primary bg-primary text-white"
                               : "border-slate-200 bg-white hover:border-primary/40"
@@ -512,7 +510,7 @@ export default function EditAttendanceModal({
                           disabled={isHoliday || submitting || loadingDateChange}
                           onClick={() => updateStatus(student.id, "ABSENT")}
                           aria-label={`${student.name} absent`}
-                          className={`size-9 rounded-xl border-2 text-lg font-bold transition ${
+                          className={`size-9 rounded-xl border-2 text-lg font-semibold transition ${
                             student.status === "ABSENT"
                               ? "border-rose-600 bg-rose-600 text-white"
                               : "border-slate-200 bg-white hover:border-rose-300"
@@ -532,7 +530,7 @@ export default function EditAttendanceModal({
                             student.status === "ABSENT"
                           }
                           onClick={() => openUniformPopup(student)}
-                          aria-label={`Uniform issues for ${student.name}`}
+                          aria-label={`Dress code issues for ${student.name}`}
                           className={`size-9 rounded-xl border-2 text-lg transition ${
                             student.uniformIssues.length > 0
                               ? "border-amber-500 bg-amber-500 text-white"
@@ -576,23 +574,34 @@ export default function EditAttendanceModal({
               isLoading={submitting}
               loadingText={t.attendancePage.savingChanges}
               disabled={isHoliday || loadingDateChange || students.length === 0}
-              className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {hasExistingRecords
                 ? t.attendancePage.saveChanges
                 : t.attendancePage.submitBatchAttendance}
             </LoadingButton>
           </div>
-        </div>
-      </div>
+        </ModalPanel>
 
       {/* Uniform popup */}
+      <AnimatePresence>
       {selectedStudent && (
-        <div className="fixed inset-0 z-110 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-2xl">
+        <ModalOverlay
+          key="edit-attendance-uniform-popup"
+          className="fixed inset-0 z-110 flex items-center justify-center p-4"
+          backdropClassName="bg-slate-950/30 backdrop-blur-[1px]"
+          onBackdropClick={() => {
+            setSelectedStudent(null);
+            setSelectedIssues([]);
+          }}
+        >
+          <ModalPanel
+            ariaLabel={t.attendancePage.uniformModalTitle}
+            className="ui-elevated w-full max-w-sm rounded-3xl p-5"
+          >
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-bold text-text-primary">
+                <h3 className="font-heading text-base font-semibold text-text-primary">
                   {t.attendancePage.uniformModalTitle}
                 </h3>
                 <p className="mt-0.5 text-sm text-text-muted">
@@ -617,20 +626,18 @@ export default function EditAttendanceModal({
             </p>
 
             <div className="space-y-2">
-              {uniformOptions[selectedStudent.gender].map((item) => (
+              {DRESS_CODE_OPTIONS.map((option) => (
                 <label
-                  key={item}
+                  key={option.value}
                   className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3 hover:bg-surface-muted/40"
                 >
                   <input
                     type="checkbox"
-                    checked={selectedIssues.includes(item)}
-                    onChange={() => toggleUniformItem(item)}
+                    checked={selectedIssues.includes(option.value)}
+                    onChange={() => toggleUniformItem(option.value)}
                     className="size-4 accent-[#0F5A3E]"
                   />
-                  <span className="text-sm font-medium">
-                    {item.replace(/_/g, " ")}
-                  </span>
+                  <span className="text-sm font-medium">{option.label}</span>
                 </label>
               ))}
             </div>
@@ -654,9 +661,10 @@ export default function EditAttendanceModal({
                 {t.common.save}
               </button>
             </div>
-          </div>
-        </div>
+          </ModalPanel>
+        </ModalOverlay>
       )}
-    </>
+      </AnimatePresence>
+    </ModalOverlay>
   );
 }

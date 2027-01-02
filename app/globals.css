@@ -11,24 +11,24 @@
   --primary-light: #d1e7dd;
 
   /* Background colors */
-  --background: #f6faf8;
+  --background: #f6f8f7;
   --surface: #ffffff;
-  --surface-muted: #f0f4f2;
+  --surface-muted: #eff3f1;
 
   /* Text colors */
-  --text-primary: #181d1c;
-  --text-secondary: #404943;
-  --text-muted: #707973;
+  --text-primary: #101915;
+  --text-secondary: #425049;
+  --text-muted: #6c7a73;
 
   /* Borders */
-  --border: #d1e7dd;
+  --border: #dfe7e3;
 
   /* Layout */
   --content-width: 1180px;
 
   /* Typography */
-  --font-primary: var(--font-poppins);
-  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --font-primary: var(--font-inter);
+  --font-heading: var(--font-bricolage);
 }
 
 /* ==============================
@@ -50,7 +50,8 @@
 
   --color-border: var(--border);
 
-  --font-sans: var(--font-primary);
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-inter), sans-serif;
 }
 
 /* ==============================
@@ -64,42 +65,62 @@
 html,
 body {
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   background-color: var(--background);
   color: var(--text-primary);
-  font-family: var(--font-primary), sans-serif;
-  transition: font-family 0.3s ease;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* RTL Support */
-html[dir="rtl"] body {
-  font-family: var(--font-urdu), var(--font-primary), sans-serif;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-bricolage), var(--font-inter), sans-serif;
 }
 
-/* When language is Urdu (ur) - use Nastaliq */
-html[lang="ur"] body {
-  font-family: var(--font-urdu), var(--font-primary), sans-serif;
+::selection {
+  background-color: #d1e7dd;
+  color: #0a452e;
 }
 
-/* Urdu Typography Improvements */
-html[dir="rtl"] {
-  line-height: 1.8;
+/* Consistent interactive cursor behavior */
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled) {
+  cursor: pointer;
 }
 
-html[dir="rtl"] button,
-html[dir="rtl"] input,
-html[dir="rtl"] select,
-html[dir="rtl"] textarea {
-  line-height: 1.6;
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
-/* Ensure English/Hinglish text uses Poppins for clean minimal look */
-html[dir="rtl"] [dir="ltr"] {
-  font-family: var(--font-primary), sans-serif;
-  line-height: 1.5;
+input[type="text"]:not(:disabled),
+input[type="email"]:not(:disabled),
+input[type="password"]:not(:disabled),
+input[type="search"]:not(:disabled),
+input[type="number"]:not(:disabled),
+input[type="tel"]:not(:disabled),
+textarea:not(:disabled) {
+  cursor: text;
 }
 
 /* ==============================
@@ -128,10 +149,393 @@ html[dir="rtl"] [dir="ltr"] {
 }
 
 /* ==============================
-   5. Skeleton Shimmer Utility
+   5. Refined SaaS Surfaces
+   (Restrained Stripe / Linear / Vercel aesthetic)
 ================================= */
 
-@keyframes madrasa-shimmer {
+.ui-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(16, 25, 21, 0.035);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.ui-card-hover:hover {
+  border-color: #c2d4cb;
+  box-shadow:
+    0 2px 6px -1px rgba(16, 25, 21, 0.06),
+    0 1px 2px rgba(16, 25, 21, 0.04);
+}
+
+.ui-elevated {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 10px 30px -12px rgba(16, 25, 21, 0.14),
+    0 2px 6px -1px rgba(16, 25, 21, 0.05);
+}
+
+.ui-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(16, 25, 21, 0.05);
+}
+
+.ui-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  background-color: #ffffff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 10px rgba(16, 25, 21, 0.05);
+}
+
+.ui-input {
+  background-color: var(--surface);
+  border: 1px solid #d5dfda;
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(16, 25, 21, 0.025);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ui-input:hover:not(:disabled) {
+  border-color: #b7c8c0;
+}
+
+.ui-input:focus,
+.ui-input:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 90, 62, 0.12);
+  outline: none;
+}
+
+.ui-btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary-dark);
+  box-shadow:
+    0 1px 2px rgba(10, 69, 46, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+
+.ui-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+  box-shadow:
+    0 3px 8px -2px rgba(10, 69, 46, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ui-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.ui-segment-track {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.ui-segment-active {
+  background-color: var(--surface);
+  color: var(--text-primary);
+  box-shadow:
+    0 1px 3px rgba(16, 25, 21, 0.08),
+    0 1px 1px rgba(16, 25, 21, 0.04);
+}
+
+.ui-auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 90, 62, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 90, 62, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ==============================
+   5b. Super Admin Financial Summary Scoped Styles
+   (Additive only — preserves all fixed classes above)
+================================= */
+
+@keyframes overview-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(18px, -12px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+.overview-ambient-bg {
+  position: relative;
+  overflow-x: clip;
+}
+
+.overview-ambient-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 42% at 6% 18%, rgba(16, 185, 129, 0.11), transparent 68%),
+    radial-gradient(48% 38% at 94% 22%, rgba(15, 90, 62, 0.09), transparent 70%),
+    radial-gradient(44% 36% at 14% 82%, rgba(110, 231, 183, 0.12), transparent 68%),
+    radial-gradient(46% 38% at 88% 78%, rgba(16, 185, 129, 0.08), transparent 70%);
+  animation: overview-ambient-drift 22s ease-in-out infinite;
+}
+
+.overview-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(241, 248, 244, 0.72) 100%
+  );
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(15, 90, 62, 0.13);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 26px -16px rgba(15, 90, 62, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease;
+}
+
+.overview-glass-card:hover {
+  border-color: rgba(15, 90, 62, 0.24);
+  box-shadow:
+    0 2px 6px rgba(16, 25, 21, 0.04),
+    0 16px 32px -16px rgba(15, 90, 62, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+}
+
+.overview-batch-list {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(248, 251, 249, 0.86) 100%
+  );
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  border: 1px solid rgba(15, 90, 62, 0.13);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 12px 28px -18px rgba(15, 90, 62, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Scoped glass variants for Super Admin Course Fees & Attendance */
+.fee-glass-expected {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(236, 248, 242, 0.74) 100%
+  );
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(15, 90, 62, 0.14);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 24px -16px rgba(15, 90, 62, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.fee-glass-expected:hover {
+  border-color: rgba(15, 90, 62, 0.26);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 6px rgba(16, 25, 21, 0.04),
+    0 16px 30px -16px rgba(15, 90, 62, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.fee-glass-collected {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(233, 249, 241, 0.78) 100%
+  );
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 24px -16px rgba(16, 185, 129, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.fee-glass-collected:hover {
+  border-color: rgba(16, 185, 129, 0.34);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 6px rgba(16, 25, 21, 0.04),
+    0 16px 30px -16px rgba(16, 185, 129, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.fee-glass-outstanding,
+.att-glass-absent {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 241, 243, 0.78) 100%
+  );
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid rgba(225, 29, 72, 0.15);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 24px -16px rgba(225, 29, 72, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.fee-glass-outstanding:hover,
+.att-glass-absent:hover {
+  border-color: rgba(225, 29, 72, 0.26);
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 6px rgba(16, 25, 21, 0.04),
+    0 16px 30px -16px rgba(225, 29, 72, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.att-glass-neutral {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(244, 247, 246, 0.78) 100%
+  );
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(15, 90, 62, 0.12);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 24px -16px rgba(15, 90, 62, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.att-glass-neutral:hover {
+  border-color: rgba(15, 90, 62, 0.22);
+  transform: translateY(-1px);
+}
+
+.att-glass-present {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(232, 248, 240, 0.8) 100%
+  );
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(15, 90, 62, 0.18);
+  box-shadow:
+    0 1px 2px rgba(16, 25, 21, 0.03),
+    0 10px 24px -16px rgba(15, 90, 62, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.att-glass-present:hover {
+  border-color: rgba(15, 90, 62, 0.3);
+  transform: translateY(-1px);
+}
+
+.att-glass-action-btn {
+  background: linear-gradient(
+    180deg,
+    rgba(234, 247, 240, 0.92) 0%,
+    rgba(220, 241, 231, 0.82) 100%
+  );
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  border: 1px solid rgba(15, 90, 62, 0.24);
+  color: #0a452e;
+  box-shadow:
+    0 1px 2px rgba(15, 90, 62, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+
+.att-glass-action-btn:hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    rgba(222, 242, 232, 0.96) 0%,
+    rgba(206, 234, 221, 0.9) 100%
+  );
+  border-color: rgba(15, 90, 62, 0.36);
+  box-shadow:
+    0 4px 12px -4px rgba(15, 90, 62, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.att-glass-action-btn:active:not(:disabled) {
+  transform: scale(0.992);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fee-glass-expected,
+  .fee-glass-collected,
+  .fee-glass-outstanding,
+  .att-glass-neutral,
+  .att-glass-present,
+  .att-glass-absent,
+  .att-glass-action-btn {
+    transition: none;
+  }
+}
+
+/* Scoped typography helpers (Bricolage Grotesque headings + Inter body, max weight 600) */
+.font-heading {
+  font-family: var(--font-bricolage), var(--font-inter), sans-serif;
+}
+
+.font-body {
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Consistent left-aligned table headers across the application */
+thead th {
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-ambient-bg::before {
+    animation: none;
+  }
+
+  .overview-glass-card {
+    transition: none;
+  }
+}
+
+/* ==============================
+   6. Skeleton Shimmer Utility
+================================= */
+
+@keyframes eduflow-shimmer {
   0% {
     background-position: 200% 0;
   }
@@ -141,20 +545,26 @@ html[dir="rtl"] [dir="ltr"] {
 }
 
 .skeleton-shimmer {
-  background-color: #e4efe9;
+  background-color: #e6eeea;
   background-image: linear-gradient(
     90deg,
-    rgba(228, 239, 233, 0.9) 0%,
-    rgba(246, 250, 248, 0.95) 50%,
-    rgba(228, 239, 233, 0.9) 100%
+    rgba(230, 238, 234, 0.9) 0%,
+    rgba(248, 251, 249, 0.95) 50%,
+    rgba(230, 238, 234, 0.9) 100%
   );
   background-size: 200% 100%;
-  animation: madrasa-shimmer 1.6s ease-in-out infinite;
+  animation: eduflow-shimmer 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
     animation: none;
     background-image: none;
+  }
+
+  .ui-card,
+  .ui-btn-primary,
+  .ui-input {
+    transition: none;
   }
 }

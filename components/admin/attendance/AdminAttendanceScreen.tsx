@@ -4,6 +4,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api/api-client";
 import { Skeleton } from "@/components/ui/Skeleton";
+import CustomSelect from "@/components/ui/CustomSelect";
 import { useLanguage } from "@/providers/LanguageProvider";
 import AdminMarkAttendance from "./AdminMarkAttendance";
 import AdminViewAttendance from "./AdminViewAttendance";
@@ -31,12 +32,12 @@ function formatTime(time: string): string {
 export default function AdminAttendanceScreen() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   const batchIdParam = searchParams.get("batchId");
   const batchId = batchIdParam ? Number(batchIdParam) : null;
 
-  const [activeTab, setActiveTab] = useState<AttendanceTab>("MARK");
+  const [activeTab, setActiveTab] = useState<AttendanceTab>("QR");
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loadingBatches, setLoadingBatches] = useState(true);
 
@@ -55,9 +56,9 @@ export default function AdminAttendanceScreen() {
   }, []);
 
   const tabs: { label: string; value: AttendanceTab }[] = [
+    { label: t.attendancePage.tabQr, value: "QR" },
     { label: t.attendancePage.tabMark, value: "MARK" },
     { label: t.attendancePage.tabView, value: "VIEW" },
-    { label: t.attendancePage.tabQr, value: "QR" },
   ];
 
   const selectedBatchName =
@@ -66,11 +67,13 @@ export default function AdminAttendanceScreen() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">{t.attendancePage.title}</h1>
+        <h1 className="text-2xl font-semibold">
+          {selectedBatchName
+            ? `${selectedBatchName} Attendance`
+            : t.attendancePage.title}
+        </h1>
         <p className="mt-1 text-sm text-text-muted">
-          {language === "ur"
-            ? "طلبہ کی حاضری کا انتظام اور جائزہ لیں۔"
-            : "Manage and view student attendance."}
+          Manage and view student attendance.
         </p>
       </div>
 
@@ -89,24 +92,20 @@ export default function AdminAttendanceScreen() {
               {t.common.noActiveBatchesFound}
             </p>
           ) : (
-            <select
-              defaultValue=""
-              onChange={(e) => {
-                const id = e.target.value;
+            <CustomSelect
+              value=""
+              placeholder={t.common.selectBatch}
+              onChange={(id) => {
                 if (id) router.replace(`/admin/attendance?batchId=${id}`);
               }}
-              className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-            >
-              <option value="" disabled>
-                {t.common.selectBatch}
-              </option>
-              {batches.map((batch) => (
-                <option key={batch.id} value={batch.id}>
-                  {batch.batchName} · {formatTime(batch.startTime)} –{" "}
-                  {formatTime(batch.endTime)}
-                </option>
-              ))}
-            </select>
+              options={batches.map((batch) => ({
+                value: String(batch.id),
+                label: `${batch.batchName} · ${formatTime(batch.startTime)} – ${formatTime(batch.endTime)}`,
+              }))}
+              ariaLabel={t.common.selectBatch}
+              className="w-full"
+              triggerClassName="rounded-xl px-4 py-3 text-sm text-text-primary"
+            />
           )}
 
           <p className="rounded-xl border border-border bg-surface p-5 text-sm text-text-muted">
@@ -117,15 +116,15 @@ export default function AdminAttendanceScreen() {
 
       {batchId && (
         <>
-          <div className="grid grid-cols-3 rounded-xl bg-surface-muted p-1">
+          <div className="ui-segment-track grid grid-cols-3 gap-1 rounded-xl p-1">
             {tabs.map((tab) => (
               <button
                 key={tab.value}
                 onClick={() => setActiveTab(tab.value)}
-                className={`rounded-lg px-1 py-3 text-xs font-medium transition sm:text-sm ${
+                className={`rounded-lg px-2 py-2.5 text-xs font-medium transition sm:text-sm ${
                   activeTab === tab.value
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-text-muted"
+                    ? "ui-segment-active font-semibold"
+                    : "text-text-muted hover:text-text-primary"
                 }`}
               >
                 {tab.label}

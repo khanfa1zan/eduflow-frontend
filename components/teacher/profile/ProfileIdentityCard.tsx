@@ -22,11 +22,9 @@ export default function ProfileIdentityCard({
   const { t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden rounded-xl bg-surface p-5 shadow-sm">
-      <div className="absolute -end-10 -top-10 h-36 w-36 rounded-full bg-primary/5" />
-
-      <div className="relative flex flex-col items-center text-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-primary-light bg-primary text-2xl font-bold text-white">
+    <section className="ui-card rounded-2xl p-6">
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-xl font-semibold text-white">
           {teacherName
             .split(" ")
             .filter(Boolean)
@@ -36,7 +34,7 @@ export default function ProfileIdentityCard({
             .toUpperCase()}
         </div>
 
-        <span className="mt-3 rounded-full bg-primary-light px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-primary">
+        <span className="mt-3 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
           {t.profilePage.verifiedFaculty}
         </span>
 
@@ -45,7 +43,7 @@ export default function ProfileIdentityCard({
         <p className="mt-1 text-sm font-medium text-primary">{designation}</p>
 
         <p className="mt-2 text-xs text-text-muted">
-          {t.common.madrasaName} · {t.profilePage.idPrefix} {teacherId}
+          {t.common.instituteName} · {t.profilePage.idPrefix} {teacherId}
         </p>
       </div>
 

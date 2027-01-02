@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import {
   DashboardSkeleton,
@@ -333,7 +334,7 @@ export default function StudentScreen() {
     if (pending) {
       if (pending.batchId !== selectedBatchId) {
         throw new Error(
-          "Please select the original batch to complete this student registration.",
+          "Please select the original course batch to complete this student registration.",
         );
       }
 
@@ -347,7 +348,7 @@ export default function StudentScreen() {
 
       if (admissionDateChanged || feeRecordsChanged) {
         throw new Error(
-          "Admission date and historical fee records cannot be changed during registration retry.",
+          "Admission date and historical course fee records cannot be changed during registration retry.",
         );
       }
 
@@ -519,40 +520,29 @@ export default function StudentScreen() {
     );
   });
 
+  const selectedBatch = batches.find((batch) => batch.id === selectedBatchId);
+
   return (
     <section className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold">{t.studentsPage.title}</h1>
-        <p className="mt-1 text-sm text-text-muted">
+      <div className="border-b border-border/80 pb-4">
+        <p className="text-[12px] font-medium uppercase tracking-wider text-primary">
+          Instructor Portal
+        </p>
+        <h1 className="font-heading mt-1 text-[26px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[30px]">
+          {selectedBatch
+            ? `${selectedBatch.batchName} ${t.studentsPage.studentsHeadingSuffix}`
+            : t.studentsPage.title}
+          {selectedBatchId !== null && !loadingStudents && (
+            <span className="tabular-nums font-medium text-primary">
+              {" "}
+              : {students.length}
+            </span>
+          )}
+        </h1>
+        <p className="mt-1 text-sm font-normal text-text-muted">
           {t.studentsPage.teacherSubtitle}
         </p>
       </div>
-
-      {/* Batch selector */}
-      {!loadingBatches && batches.length > 0 && (
-        <div className="space-y-2">
-          <label htmlFor="student-batch" className="text-sm font-medium">
-            {t.common.selectBatch}
-          </label>
-
-          <select
-            id="student-batch"
-            value={selectedBatchId ?? ""}
-            onChange={(event) => {
-              const id = Number(event.target.value);
-              setSelectedBatchId(id);
-              router.replace(`/teacher/students?batchId=${id}`);
-            }}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-          >
-            {batches.map((batch) => (
-              <option key={batch.id} value={batch.id}>
-                {batch.batchName}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
 
       {loadingBatches && (
         <div
@@ -562,8 +552,7 @@ export default function StudentScreen() {
           className="space-y-2"
         >
           <span className="sr-only">{t.common.loading}</span>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
         </div>
       )}
 
@@ -597,12 +586,15 @@ export default function StudentScreen() {
         )
       )}
 
+      <AnimatePresence>
       {successStudent && (
         <StudentSuccessModal
+          key={`teacher-success-student-${successStudent.id}`}
           student={successStudent}
           onClose={() => setSuccessStudent(null)}
         />
       )}
+      </AnimatePresence>
 
       {deletedStudent && (
         <StudentRemovedToast

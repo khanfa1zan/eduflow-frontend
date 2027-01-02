@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
-import { Poppins, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 import AppProviders from "@/providers/AppProvider";
 
-const poppins = Poppins({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["400", "500", "600"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-urdu",
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Madrasa Management System",
-  description: "Madrasa Management Portal",
+  title: "EduFlow — Professional Technology Training Institute",
+  description:
+    "EduFlow Institute management portal for technology courses, students, instructors, course batches, attendance, and course fees.",
 };
 
 export default function RootLayout({
@@ -28,10 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl">
-      <body
-        className={`${poppins.variable} ${notoNastaliqUrdu.variable} antialiased`}
-      >
+    <html lang="en" dir="ltr" className={`${bricolageGrotesque.variable} ${inter.variable}`}>
+      <body className="antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

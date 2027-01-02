@@ -1,16 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { Pencil, UserCheck, Users, UserX } from "lucide-react";
 import { ApiError, apiRequest } from "@/lib/api/api-client";
 import AttendanceDatePicker, {
   SUNDAY_HOLIDAY_MESSAGE,
 } from "@/components/ui/AttendanceDatePicker";
+import CustomSelect from "@/components/ui/CustomSelect";
 import {
   ListSkeleton,
   LoadingReveal,
   TableSkeleton,
 } from "@/components/ui/Skeleton";
+import { formatDressCodeIssue } from "@/lib/constants/dressCode";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useToast } from "@/providers/ToastProvider";
 import EditAttendanceModal, {
@@ -128,9 +131,9 @@ export default function AdminViewAttendance({
   batchId,
   batchName,
 }: AdminViewAttendanceProps) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
-  const locale = language === "ur" ? "ur-PK" : "en-IN";
+  const locale = "en-IN";
   const [fetchedBatchName, setFetchedBatchName] = useState<string>("");
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [totalBatchStudents, setTotalBatchStudents] = useState<number>(0);
@@ -456,15 +459,19 @@ export default function AdminViewAttendance({
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
         />
-        <select
+        <CustomSelect
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as "ALL" | AttendanceStatus)}
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-        >
-          <option value="ALL">{t.attendancePage.allStatus}</option>
-          <option value="PRESENT">{t.common.present}</option>
-          <option value="ABSENT">{t.common.absent}</option>
-        </select>
+          onChange={(value) => setStatusFilter(value as "ALL" | AttendanceStatus)}
+          options={[
+            { value: "ALL", label: t.attendancePage.allStatus },
+            { value: "PRESENT", label: t.common.present },
+            { value: "ABSENT", label: t.common.absent },
+          ]}
+          ariaLabel={t.attendancePage.allStatus}
+          className="w-36 shrink-0"
+          triggerClassName="h-10 rounded-lg px-3 text-sm"
+          align="right"
+        />
       </div>
 
       {loading ? (
@@ -520,7 +527,10 @@ export default function AdminViewAttendance({
                     <p className="mt-1 text-xs text-text-muted">{formatDate(record.date, locale)}</p>
                     {record.uniformIssues.length > 0 && (
                       <p className="mt-2 text-xs text-text-muted">
-                        {t.attendancePage.uniformIssuesPrefix} {record.uniformIssues.join(", ")}
+                        {t.attendancePage.uniformIssuesPrefix}{" "}
+                        {record.uniformIssues
+                          .map(formatDressCodeIssue)
+                          .join(", ")}
                       </p>
                     )}
                     <p className="mt-1 text-xs text-text-muted">
@@ -616,7 +626,7 @@ export default function AdminViewAttendance({
                     {dates.map((date) => {
                       const currentDate = new Date(`${date}T00:00:00`);
                       return (
-                        <th key={date} className="min-w-[55px] border-b border-border px-2 py-3 text-center">
+                        <th key={date} className="min-w-[55px] border-b border-border px-2 py-3 text-left">
                           <span className="block text-xs font-semibold text-text">{currentDate.getDate()}</span>
                           <span className="mt-1 block text-[11px] font-medium text-text-muted">
                             {currentDate.toLocaleDateString(locale, { weekday: "short" })}
@@ -663,8 +673,10 @@ export default function AdminViewAttendance({
         </LoadingReveal>
       )}
 
+      <AnimatePresence>
       {editModalOpen && (
         <EditAttendanceModal
+          key="admin-edit-attendance-modal"
           batchId={batchId}
           date={editDate}
           students={editStudents}
@@ -676,6 +688,7 @@ export default function AdminViewAttendance({
           }}
         />
       )}
+      </AnimatePresence>
     </section>
   );
 }

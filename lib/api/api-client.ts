@@ -43,7 +43,7 @@ const COLD_START_STATUS_CODES = new Set([
 
 const COLD_START_RETRY_DELAYS_MS = [2000, 4000, 6000, 8000];
 const REQUEST_TIMEOUT_MS = 15000;
-const REFRESH_LOCK_NAME = "madrasa-auth-refresh";
+const REFRESH_LOCK_NAME = "eduflow-auth-refresh";
 
 type ColdStartListener = (isStarting: boolean) => void;
 const coldStartListeners = new Set<ColdStartListener>();
@@ -412,6 +412,9 @@ export async function apiRequest<T>(
     "/api/auth/register/google",
     "/api/auth/refresh",
     "/api/auth/logout",
+    "/api/auth/forgot-password",
+    "/api/auth/verify-reset-otp",
+    "/api/auth/reset-password",
   ];
 
   if (response.status === 401 && !excludedPaths.includes(path)) {

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Trash2, X } from "lucide-react";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import LoadingButton from "@/components/ui/LoadingButton";
 
 interface DeleteBatchModalProps {
@@ -18,6 +20,7 @@ export default function DeleteBatchModal({
 }: DeleteBatchModalProps) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  useScrollLock(Boolean(batch));
 
   if (!batch) return null;
 
@@ -32,7 +35,7 @@ export default function DeleteBatchModal({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to delete batch.",
+        err instanceof Error ? err.message : "Failed to delete course batch.",
       );
     } finally {
       setDeleting(false);
@@ -40,16 +43,14 @@ export default function DeleteBatchModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-      onClick={() => !deleting && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onBackdropClick={() => !deleting && onClose()}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-batch-title"
-        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
+      <ModalPanel
+        role="alertdialog"
+        ariaLabel="Delete Course Batch?"
+        className="ui-elevated w-full max-w-sm rounded-3xl p-6"
       >
         <div className="flex items-start justify-between">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
@@ -71,7 +72,7 @@ export default function DeleteBatchModal({
           id="delete-batch-title"
           className="mt-4 text-lg font-bold text-text-primary"
         >
-          Delete Batch?
+          Delete Course Batch?
         </h2>
 
         <p className="mt-2 text-sm leading-relaxed text-text-muted">
@@ -79,8 +80,8 @@ export default function DeleteBatchModal({
           <span className="font-semibold text-text-primary">
             {batch.batchName}
           </span>
-          ? It will be removed from active batch lists while preserving
-          associated student, attendance, and fee records.
+          ? It will be removed from active course batch lists while preserving
+          associated student, attendance, and course fee records.
         </p>
 
         {error && (
@@ -109,7 +110,7 @@ export default function DeleteBatchModal({
             Delete
           </LoadingButton>
         </div>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

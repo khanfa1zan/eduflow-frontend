@@ -1,6 +1,7 @@
 "use client";
 
-import LanguageToggle from "@/components/ui/LanguageToggle";
+import Link from "next/link";
+import EduFlowBrandMark from "@/components/ui/EduFlowBrandMark";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface AdminHeaderProps {
@@ -8,32 +9,43 @@ interface AdminHeaderProps {
 }
 
 export default function AdminHeader({ adminName }: AdminHeaderProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const trimmedName = adminName.trim();
-
   const displayName = trimmedName || "Admin";
-
-  const portalLabel = language === "ur" ? "ایڈمن پورٹل" : "Admin Portal";
-  const roleLabel = language === "ur" ? "ایڈمن" : "Admin";
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <header className="bg-primary text-white">
-      <div className="fix flex items-center justify-between gap-3 py-4">
-        <div className="min-w-0">
-          <h1 className="truncate text-base font-semibold">
-            {t.common.madrasaName}
-          </h1>
-          <p className="mt-0.5 text-xs text-primary-light">{portalLabel}</p>
-        </div>
+    <header className="ui-header sticky top-0 z-50">
+      <div className="fix flex h-14 items-center justify-between gap-3 sm:h-16">
+        <Link
+          href="/admin/batches"
+          aria-label="Go to Course Batches"
+          className="flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          <EduFlowBrandMark size="sm" />
+          <div className="min-w-0 leading-tight">
+            <h1 className="truncate text-sm font-semibold tracking-tight text-text-primary">
+              {t.common.instituteName}
+            </h1>
+            <p className="hidden truncate text-[11px] text-text-muted sm:block">
+              Admin Portal
+            </p>
+          </div>
+        </Link>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <LanguageToggle />
-          <div className="text-end">
-            <p className="max-w-[140px] truncate text-sm font-medium sm:max-w-xs">
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="hidden text-end leading-tight sm:block">
+            <p className="max-w-[180px] truncate text-xs font-medium text-text-primary">
               {displayName}
             </p>
-            <p className="text-xs text-primary-light">{roleLabel}</p>
+            <p className="text-[11px] text-text-muted">Admin</p>
           </div>
+          <span
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface-muted text-xs font-semibold text-primary"
+            title={`${displayName} (Admin)`}
+          >
+            {initial}
+          </span>
         </div>
       </div>
     </header>

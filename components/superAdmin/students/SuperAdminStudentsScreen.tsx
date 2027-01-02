@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api/api-client";
 import {
@@ -98,7 +99,9 @@ export default function SuperAdminStudentsScreen() {
         if (!active) return;
 
         setError(
-          err instanceof Error ? err.message : "Failed to load batches.",
+          err instanceof Error
+            ? err.message
+            : "Failed to load course batches.",
         );
       } finally {
         if (active) setLoadingBatches(false);
@@ -483,36 +486,23 @@ export default function SuperAdminStudentsScreen() {
   const selectedBatch = batches.find((batch) => batch.id === selectedBatchId);
 
   return (
-    <section className="space-y-5 fix pb-24">
-      <div>
-        <h1 className="text-2xl font-semibold">
+    <section className="fix space-y-5 py-6">
+      <div className="border-b border-border/80 pb-4">
+        <p className="text-[12px] font-medium uppercase tracking-wider text-primary">
+          Super Admin
+        </p>
+        <h1 className="font-heading mt-1 text-[26px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[30px]">
           {selectedBatch
             ? `${selectedBatch.batchName} ${t.studentsPage.studentsHeadingSuffix}`
             : t.studentsPage.title}
+          {selectedBatchId !== null && !loadingStudents && (
+            <span className="tabular-nums font-medium text-primary">
+              {" "}
+              : {students.length}
+            </span>
+          )}
         </h1>
       </div>
-
-      {/* Batch selector */}
-      {!loadingBatches && batches.length > 0 && (
-        <div className="space-y-2">
-          <label htmlFor="student-batch" className="text-sm font-medium">
-            {t.common.selectBatch}
-          </label>
-
-          <select
-            id="student-batch"
-            value={selectedBatchId ?? ""}
-            onChange={(event) => handleBatchChange(Number(event.target.value))}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-          >
-            {batches.map((batch) => (
-              <option key={batch.id} value={batch.id}>
-                {batch.batchName}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
 
       {loadingBatches && (
         <div
@@ -522,8 +512,7 @@ export default function SuperAdminStudentsScreen() {
           className="space-y-2"
         >
           <span className="sr-only">{t.common.loading}</span>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
         </div>
       )}
 
@@ -553,12 +542,15 @@ export default function SuperAdminStudentsScreen() {
         )
       )}
 
+      <AnimatePresence>
       {successStudent && (
         <StudentSuccessModal
+          key={`sa-success-student-${successStudent.id}`}
           student={successStudent}
           onClose={() => setSuccessStudent(null)}
         />
       )}
+      </AnimatePresence>
 
       {deletedStudent && (
         <StudentRemovedToast

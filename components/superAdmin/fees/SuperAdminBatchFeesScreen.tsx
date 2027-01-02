@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, IndianRupee, Wallet } from "lucide-react";
 import { apiRequest } from "@/lib/api/api-client";
 import {
   DashboardSkeleton,
@@ -60,14 +61,11 @@ function toFeeMonth(month: string) {
   return `${month}-01`;
 }
 
-function formatMonth(date: string, language: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString(
-    language === "ur" ? "ur-PK" : "en-IN",
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
+function formatMonth(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
 }
 
 function changeMonth(month: string, amount: number) {
@@ -82,7 +80,7 @@ function formatCurrency(amount: number) {
 }
 
 export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { showToast } = useToast();
 
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth);
@@ -130,7 +128,7 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
               arrears.map((item) => ({
                 id: item.id,
                 feeMonth: item.feeMonth,
-                label: formatMonth(item.feeMonth, language),
+                label: formatMonth(item.feeMonth),
               })),
             ] as const;
           }),
@@ -182,7 +180,7 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
     return () => {
       active = false;
     };
-  }, [batchId, feeMonth, language, t.common.pleaseSelectBatchFirst, t.feesPage.failedToLoadFees]);
+  }, [batchId, feeMonth, t.common.pleaseSelectBatchFirst, t.feesPage.failedToLoadFees]);
 
   async function handleConfirmPayment(selectedMonths: FeeMonth[]) {
     if (!selectedStudent || selectedMonths.length === 0) return;
@@ -267,44 +265,56 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
         {
           label: t.overview.expectedRevenue,
           amount: summary.totalExpectedAmount,
-          style: "border-emerald-100 bg-emerald-50 text-emerald-800",
+          Icon: Wallet,
+          cardClass: "fee-glass-expected",
+          iconClass: "border border-emerald-500/15 bg-emerald-500/10 text-primary",
+          amountClass: "text-text-primary",
         },
         {
           label: t.overview.collectedAmount,
           amount: summary.totalPaidAmount,
-          style: "border-blue-100 bg-blue-50 text-blue-800",
+          Icon: IndianRupee,
+          cardClass: "fee-glass-collected",
+          iconClass: "border border-emerald-600/20 bg-emerald-500/12 text-[#0a452e]",
+          amountClass: "text-[#0a452e]",
         },
         {
           label: t.overview.outstandingAmount,
           amount: summary.totalOverdueAmount,
-          style: "border-rose-100 bg-rose-50 text-rose-800",
+          Icon: AlertCircle,
+          cardClass: "fee-glass-outstanding",
+          iconClass: "border border-rose-500/15 bg-rose-500/10 text-rose-600",
+          amountClass: "text-rose-700",
         },
       ]
     : [];
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <main className="fix space-y-5 py-4">
-        <div>
-          <h1 className="text-xl font-bold text-text-primary">
+    <div className="overview-ambient-bg font-body min-h-screen">
+      <main className="fix relative z-10 space-y-6 py-6">
+        <div className="border-b border-border/80 pb-4">
+          <p className="text-[12px] font-medium uppercase tracking-wider text-primary">
+            Super Admin
+          </p>
+          <h1 className="font-heading mt-1 text-[26px] font-semibold leading-tight tracking-tight text-text-primary sm:text-[30px]">
             {t.feesPage.batchFeesTitle}
           </h1>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className="mt-1.5 text-[14px] font-normal leading-relaxed text-text-muted">
             {t.feesPage.batchFeesSubtitle}
           </p>
         </div>
 
-        <section className="space-y-3">
+        <section className="space-y-3.5">
           <div>
-            <h2 className="text-base font-bold text-text-primary">
+            <h2 className="font-heading text-[20px] font-semibold leading-snug tracking-tight text-text-primary">
               {t.overview.financialOverview}
             </h2>
             <div className="mt-1 flex items-center gap-2">
               <p className="text-xs text-text-muted">
-                {formatMonth(feeMonth, language)}
+                {formatMonth(feeMonth)}
               </p>
               {loading && summary && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-white/80 px-2 py-0.5 text-[11px] font-medium text-primary">
                   <Spinner size="xs" />
                   {t.common.updating}
                 </span>
@@ -317,44 +327,59 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
               role="status"
               aria-busy="true"
               aria-label={t.common.loading}
-              className="grid grid-cols-2 gap-3"
+              className="grid grid-cols-1 gap-3.5 sm:grid-cols-3"
             >
               <span className="sr-only">{t.common.loading}</span>
               {[1, 2, 3].map((item) => (
-                <Skeleton key={item} className="h-24 rounded-xl" />
+                <Skeleton key={item} className="h-24 rounded-2xl" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
-              {financialCards.map((card, index) => (
-                <motion.div
-                  key={card.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className={`rounded-xl border p-3 shadow-sm ${card.style}`}
-                >
-                  <p className="text-xs font-medium">{card.label}</p>
-                  <p dir="ltr" className="mt-3 w-fit text-lg font-bold">
-                    {formatCurrency(card.amount)}
-                  </p>
-                </motion.div>
-              ))}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              {financialCards.map((card, index) => {
+                const Icon = card.Icon;
+                return (
+                  <motion.div
+                    key={card.label}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.04, duration: 0.26 }}
+                    className={`rounded-2xl p-4 sm:p-5 ${card.cardClass}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-medium text-text-muted">
+                        {card.label}
+                      </p>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${card.iconClass}`}
+                      >
+                        <Icon className="h-4 w-4" strokeWidth={1.9} />
+                      </span>
+                    </div>
+                    <p
+                      dir="ltr"
+                      className={`mt-3 w-fit text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${card.amountClass}`}
+                    >
+                      {formatCurrency(card.amount)}
+                    </p>
+                  </motion.div>
+                );
+              })}
             </div>
           )}
         </section>
 
         <section className="space-y-5">
           <div>
-            <h2 className="text-lg font-bold text-text-primary">
+            <h2 className="font-heading text-[20px] font-semibold leading-snug tracking-tight text-text-primary">
               {t.feesPage.title}
             </h2>
-            <p className="mt-1 text-sm text-text-muted">
+            <p className="mt-1 text-[14px] font-normal text-text-muted">
               {t.feesPage.batchFeesSubtitle}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <div className="overview-glass-card rounded-2xl p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold">
@@ -407,7 +432,7 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
             </div>
 
             <p className="mt-3 text-center text-sm font-semibold text-primary">
-              {formatMonth(feeMonth, language)}
+              {formatMonth(feeMonth)}
             </p>
           </div>
         </section>
@@ -428,25 +453,36 @@ export default function SuperAdminBatchFeesScreen({ batchId }: Props) {
               </p>
             )}
 
-            <FeesList students={students} onMarkPaid={setSelectedStudent} />
+            <FeesList
+              students={students}
+              onMarkPaid={setSelectedStudent}
+              showSummaryCards={false}
+              controlsLayout="horizontal"
+            />
           </LoadingReveal>
         )}
 
+        <AnimatePresence>
         {selectedStudent && (
           <MarkPaidModal
+            key={`sa-mark-paid-${selectedStudent.id}`}
             student={selectedStudent}
             overdueMonths={overdueMonths[selectedStudent.id] ?? []}
             onClose={() => setSelectedStudent(null)}
             onConfirm={handleConfirmPayment}
           />
         )}
+        </AnimatePresence>
 
+        <AnimatePresence>
         {paymentSuccess && (
           <PaymentSuccessModal
+            key="sa-payment-success"
             {...paymentSuccess}
             onClose={() => setPaymentSuccess(null)}
           />
         )}
+        </AnimatePresence>
       </main>
 
       {/* <SuperAdminBottomNav batchId={batchId} activeItem="Fees" /> */}

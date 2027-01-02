@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import { DashboardSkeleton, LoadingReveal } from "@/components/ui/Skeleton";
 import { useToast } from "@/providers/ToastProvider";
@@ -81,7 +81,7 @@ export default function FeesScreen() {
     if (!batchId) {
       setStudents([]);
       setOverdueMonths({});
-      setError("Please select a batch first.");
+      setError("Please select a course batch first.");
       setLoading(false);
       return;
     }
@@ -139,7 +139,11 @@ export default function FeesScreen() {
 
         setStudents([]);
         setOverdueMonths({});
-        setError(err instanceof Error ? err.message : "Failed to load fees.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load course fees.",
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -209,7 +213,9 @@ export default function FeesScreen() {
       setSelectedStudent(null);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to mark fees as paid.";
+        err instanceof Error
+          ? err.message
+          : "Failed to mark course fees as paid.";
       setError(message);
       showToast({
         variant: "error",
@@ -228,10 +234,10 @@ export default function FeesScreen() {
         className="space-y-4"
       >
         <div>
-          <h1 className="text-2xl font-semibold">Monthly Fees</h1>
+          <h1 className="text-2xl font-semibold">Monthly Course Fees</h1>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+        <div className="ui-card rounded-2xl p-4">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold">Select Month</p>
@@ -296,7 +302,7 @@ export default function FeesScreen() {
         <LoadingReveal>
           {!error && students.length === 0 && (
             <p className="py-8 text-center text-sm text-text-muted">
-              No fee records found.
+              No course fee records found.
             </p>
           )}
 
@@ -304,21 +310,27 @@ export default function FeesScreen() {
         </LoadingReveal>
       )}
 
+      <AnimatePresence>
       {selectedStudent && (
         <MarkPaidModal
+          key={`teacher-mark-paid-${selectedStudent.id}`}
           student={selectedStudent}
           overdueMonths={overdueMonths[selectedStudent.id] ?? []}
           onClose={() => setSelectedStudent(null)}
           onConfirm={handleConfirmPayment}
         />
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {paymentSuccess && (
         <PaymentSuccessModal
+          key="teacher-payment-success"
           {...paymentSuccess}
           onClose={() => setPaymentSuccess(null)}
         />
       )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import type { Student } from "@/components/teacher/students/StudentScreen";
 import StudentPhotoAvatar from "@/components/teacher/students/StudentPhotoAvatar";
 
@@ -13,12 +15,14 @@ export default function StudentSuccessModal({
   student,
   onClose,
 }: StudentSuccessModalProps) {
+  useScrollLock(true);
   return (
-    <>
-      <div className="fixed inset-0 z-[110] bg-black/40 backdrop-blur-sm" />
-
-      <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto p-4">
-        <div className="my-auto w-full max-w-sm space-y-5 rounded-2xl bg-surface p-5 shadow-2xl">
+    <ModalOverlay
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto p-4"
+      backdropClassName="bg-slate-950/35 backdrop-blur-sm"
+      onBackdropClick={onClose}
+    >
+      <ModalPanel className="ui-elevated my-auto w-full max-w-sm space-y-5 rounded-3xl p-6">
           <div className="flex flex-col items-center text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-light text-3xl font-bold text-primary">
               ✓
@@ -29,7 +33,7 @@ export default function StudentSuccessModal({
             </h2>
 
             <p className="mt-2 text-sm text-text-muted">
-              {student.fullName} has been added to the batch.
+              {student.fullName} has been added to the course batch.
             </p>
           </div>
 
@@ -43,7 +47,7 @@ export default function StudentSuccessModal({
 
               <div>
                 <p className="font-semibold">{student.fullName}</p>
-                <p className="text-xs text-text-muted">New Admission</p>
+                <p className="text-xs text-text-muted">New Enrollment</p>
               </div>
             </div>
 
@@ -74,12 +78,11 @@ export default function StudentSuccessModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
+            className="ui-btn-primary w-full rounded-xl py-3 text-sm font-semibold"
           >
             Done & View All Students
           </button>
-        </div>
-      </div>
-    </>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

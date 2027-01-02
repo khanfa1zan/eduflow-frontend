@@ -129,14 +129,14 @@ export default function MonthPicker({
   }, [isOpen]);
 
   return (
-    <div ref={containerRef} className="relative">
-      <div className="flex items-center gap-1.5 rounded-xl border border-border bg-surface p-1.5 shadow-sm transition-colors focus-within:border-primary/50">
+    <div ref={containerRef} className="relative w-full">
+      <div className="overview-glass-card flex items-center gap-1 rounded-xl p-1">
         <button
           type="button"
           onClick={() => handleStepMonth(-1)}
           disabled={disabled}
           aria-label="Previous month"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary transition hover:bg-surface-muted hover:text-primary active:scale-95 disabled:opacity-50"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-secondary transition hover:bg-primary/8 hover:text-primary active:scale-95 disabled:opacity-50"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -148,13 +148,13 @@ export default function MonthPicker({
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           aria-label="Choose month and year"
-          className="flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2.5 text-left transition hover:bg-surface-muted/70 disabled:opacity-50"
+          className="flex h-8 min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-2.5 text-left transition hover:bg-primary/5 disabled:opacity-50"
         >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0F5A3E]/10 text-[#0F5A3E]">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
               <Calendar className="h-3.5 w-3.5" />
             </span>
-            <span className="truncate text-sm font-semibold text-text-primary">
+            <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-text-primary">
               {formatMonthLabel(value)}
             </span>
           </span>
@@ -171,7 +171,7 @@ export default function MonthPicker({
           onClick={() => handleStepMonth(1)}
           disabled={disabled}
           aria-label="Next month"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary transition hover:bg-surface-muted hover:text-primary active:scale-95 disabled:opacity-50"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-secondary transition hover:bg-primary/8 hover:text-primary active:scale-95 disabled:opacity-50"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -197,7 +197,7 @@ export default function MonthPicker({
               duration: shouldReduceMotion ? 0.1 : 0.2,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-border bg-surface p-3.5 shadow-xl sm:left-0 sm:right-auto sm:w-80"
+            className="ui-elevated absolute inset-x-0 top-full z-30 mt-2 rounded-2xl p-3.5 sm:left-auto sm:right-0 sm:w-80"
           >
             {/* Year Navigation */}
             <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5">

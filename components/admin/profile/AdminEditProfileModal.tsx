@@ -5,6 +5,8 @@ import { apiRequest } from "@/lib/api/api-client";
 import LoadingButton from "@/components/ui/LoadingButton";
 import { useAppDispatch } from "@/lib/store/hooks";
 import { updateUserProfileName } from "@/lib/store/features/auth/authSlice";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -27,6 +29,7 @@ export default function AdminEditProfileModal({
   onUpdated,
 }: AdminEditProfileModalProps) {
   const { t } = useLanguage();
+  useScrollLock(true);
   const { showToast } = useToast();
   const dispatch = useAppDispatch();
   const [fullName, setFullName] = useState(profile.fullName);
@@ -79,8 +82,11 @@ export default function AdminEditProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+    <ModalOverlay
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onBackdropClick={() => !isSaving && onClose()}
+    >
+      <ModalPanel className="ui-elevated w-full max-w-md rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">{t.profilePage.editProfileTitle}</h2>
           <button
@@ -146,7 +152,7 @@ export default function AdminEditProfileModal({
             </LoadingButton>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

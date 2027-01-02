@@ -2,11 +2,13 @@
 
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { GoogleLogin } from "@react-oauth/google";
-import LanguageToggle from "@/components/ui/LanguageToggle";
+import { Eye, EyeOff } from "lucide-react";
+import EduFlowBrandMark from "@/components/ui/EduFlowBrandMark";
 import LoadingButton from "@/components/ui/LoadingButton";
 import { useLanguage } from "@/providers/LanguageProvider";
-//
+
 export interface LoginViewProps {
   email: string;
   password: string;
@@ -33,36 +35,51 @@ export default function LoginView({
   onGoogleSuccess,
 }: LoginViewProps) {
   const { t } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <main className="min-h-screen flex justify-center bg-background px-4 py-3">
-      <div className="w-full max-w-[440px]">
-        <header className="flex items-center justify-between gap-3 rounded-xl bg-primary px-4 py-4 text-white shadow-sm">
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold">
-              {t.common.madrasaName}
-            </h1>
-            <p className="mt-1 text-xs text-primary-light">
-              {t.common.managementSystem}
+    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div
+        aria-hidden="true"
+        className="ui-auth-grid pointer-events-none fixed inset-0"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 68% 58% at 50% 42%, #000 15%, transparent 80%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 68% 58% at 50% 42%, #000 15%, transparent 80%)",
+        }}
+      />
+
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.28,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="relative z-10 w-full max-w-[408px]"
+      >
+        <header className="mb-6 flex flex-col items-center text-center">
+          <EduFlowBrandMark size="lg" className="mb-3.5" />
+          <h1 className="text-xl font-semibold tracking-tight text-text-primary">
+            {t.common.instituteName}
+          </h1>
+          <p className="mt-1 text-xs text-text-muted">
+            {t.common.managementSystem}
+          </p>
+        </header>
+
+        <section className="ui-elevated rounded-2xl p-6 sm:p-7">
+          <div className="mb-5 text-center">
+            <h2 className="text-base font-semibold tracking-tight text-text-primary">
+              {t.auth.signInTitle}
+            </h2>
+            <p className="mt-1 text-xs text-text-muted">
+              {t.auth.welcomeBack}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 text-text-primary">
-            <LanguageToggle />
-          </div>
-        </header>
-
-        <section className="mt-4 rounded-xl bg-surface p-5 shadow-sm">
-          <h2 className="text-base text-center font-semibold">
-            {t.auth.signInTitle}
-          </h2>
-
-          <p className="mt-1 text-xs text-center text-text-secondary">
-            {t.auth.welcomeBack}
-          </p>
-
-          {/* Google Login */}
-          <div className="mt-5 flex justify-center">
+          <div className="flex justify-center">
             <div className={isLoading ? "pointer-events-none opacity-50" : ""}>
               <GoogleLogin
                 onSuccess={(response) => {
@@ -84,7 +101,7 @@ export default function LoginView({
 
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium text-text-muted">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
               {t.auth.orSignInEmail}
             </span>
             <div className="h-px flex-1 bg-border" />
@@ -94,11 +111,10 @@ export default function LoginView({
             <div>
               <label
                 htmlFor="email"
-                className="mb-1 block text-xs font-medium text-text-secondary"
+                className="mb-1.5 block text-xs font-medium text-text-secondary"
               >
                 {t.auth.emailAddress}
               </label>
-
               <input
                 id="email"
                 type="email"
@@ -108,19 +124,27 @@ export default function LoginView({
                 autoComplete="email"
                 required
                 disabled={isLoading}
-                className="w-full rounded-lg border border-border bg-surface-muted px-3 py-3 text-sm outline-none transition focus:border-primary focus:bg-white disabled:opacity-60"
+                className="ui-input w-full rounded-lg px-3.5 py-2.5 text-sm placeholder:text-text-muted/70 disabled:opacity-60"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="mb-1 block text-xs font-medium text-text-secondary"
-              >
-                {t.auth.password}
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-medium text-text-secondary"
+                >
+                  {t.auth.password}
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-primary transition hover:text-primary-dark hover:underline"
+                >
+                  {t.auth.forgotPassword}
+                </Link>
+              </div>
 
-              <div className="flex items-center rounded-lg border border-border bg-surface-muted focus-within:border-primary">
+              <div className="ui-input flex items-center rounded-lg">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -130,31 +154,25 @@ export default function LoginView({
                   autoComplete="current-password"
                   required
                   disabled={isLoading}
-                  className="w-full bg-transparent px-3 py-3 text-sm outline-none disabled:opacity-60"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm outline-none placeholder:text-text-muted/70 disabled:opacity-60"
                 />
 
                 <button
                   type="button"
                   onClick={onToggleShowPassword}
-                  className="px-3 text-xs font-medium text-text-muted"
+                  aria-label={showPassword ? t.auth.hide : t.auth.show}
+                  title={showPassword ? t.auth.hide : t.auth.show}
+                  className="me-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted transition hover:bg-surface-muted hover:text-text-primary"
                 >
-                  {showPassword ? t.auth.hide : t.auth.show}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
-              </div>
-              <div className="mt-2 flex justify-end">
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-semibold text-primary hover:underline"
-                >
-                  {t.auth.forgotPassword}
-                </Link>
               </div>
             </div>
 
             {error && (
               <p
                 role="alert"
-                className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
               >
                 {error}
               </p>
@@ -164,23 +182,27 @@ export default function LoginView({
               type="submit"
               isLoading={isLoading}
               loadingText={t.auth.signingIn}
-              className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-dark active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="ui-btn-primary w-full rounded-lg py-2.5 text-sm font-medium disabled:opacity-60"
             >
               {t.auth.signInButton}
             </LoadingButton>
           </form>
 
-          <p className="mt-6 text-center text-sm text-text-secondary">
+          <p className="mt-5 border-t border-border pt-4 text-center text-xs text-text-muted">
             {t.auth.noAccount}{" "}
             <Link
               href="/register"
-              className="font-semibold text-primary hover:underline"
+              className="font-semibold text-primary transition hover:text-primary-dark hover:underline"
             >
               {t.auth.signUp}
             </Link>
           </p>
         </section>
-      </div>
+
+        <p className="mt-5 text-center text-[11px] text-text-muted">
+          Full Stack Java · AI &amp; ML · Data Science · Python · Web Development
+        </p>
+      </motion.div>
     </main>
   );
 }

@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import LoadingButton from "@/components/ui/LoadingButton";
+import CustomSelect from "@/components/ui/CustomSelect";
 import Spinner from "@/components/ui/Spinner";
+import { AnimatePresence } from "framer-motion";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 export interface AdminAddStudentData {
@@ -73,6 +77,7 @@ export default function AdminAddStudentModal({
   onSubmit,
 }: AdminAddStudentModalProps) {
   const { t } = useLanguage();
+  useScrollLock(isOpen);
 
   const [fullName, setFullName] = useState("");
   const [address, setAddress] = useState("");
@@ -103,8 +108,6 @@ export default function AdminAddStudentModal({
       }
     };
   }, []);
-
-  if (!isOpen) return null;
 
   function resetFormState(): void {
     if (photoPreviewRef.current) {
@@ -234,14 +237,13 @@ export default function AdminAddStudentModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
-      onClick={() => !isSubmitting && onClose()}
-    >
-      <div
-        className="my-auto flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl bg-surface shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <ModalOverlay
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4"
+          onBackdropClick={() => !isSubmitting && onClose()}
+        >
+          <ModalPanel className="ui-elevated my-auto flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-3xl">
         <div className="flex items-start justify-between bg-primary px-5 py-4 text-white">
           <div>
             <h2 className="text-lg font-semibold">{t.studentsPage.addModalTitle}</h2>
@@ -258,7 +260,7 @@ export default function AdminAddStudentModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-5">
+        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-5" data-lenis-prevent>
           {/* Student Photo */}
           <div>
             <label className="mb-2 block text-sm font-semibold">
@@ -343,15 +345,17 @@ export default function AdminAddStudentModal({
           {/* Gender */}
           <div>
             <label className="mb-2 block text-sm font-semibold">{t.studentsPage.genderRequired}</label>
-            <select
+            <CustomSelect
               value={gender}
               disabled={isSubmitting}
-              onChange={(e) => setGender(e.target.value as "BOY" | "GIRL")}
-              className="w-full rounded-xl bg-surface-muted px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
-            >
-              <option value="BOY">{t.common.boy}</option>
-              <option value="GIRL">{t.common.girl}</option>
-            </select>
+              onChange={(value) => setGender(value as "BOY" | "GIRL")}
+              options={[
+                { value: "BOY", label: t.common.boy },
+                { value: "GIRL", label: t.common.girl },
+              ]}
+              ariaLabel={t.studentsPage.genderRequired}
+              triggerClassName="rounded-xl bg-surface-muted px-4 py-3 text-sm border-transparent"
+            />
           </div>
 
           {/* Address */}
@@ -515,7 +519,9 @@ export default function AdminAddStudentModal({
             {t.studentsPage.recordsPreservedNote}
           </p>
         </form>
-      </div>
-    </div>
+          </ModalPanel>
+        </ModalOverlay>
+      )}
+    </AnimatePresence>
   );
 }

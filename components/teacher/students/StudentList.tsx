@@ -1,7 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, Pencil, QrCode, Search, Trash2, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Pencil,
+  QrCode,
+  Search,
+  Trash2,
+} from "lucide-react";
 import type { Student } from "@/components/teacher/students/StudentScreen";
 import StudentDetailsModal from "@/components/superAdmin/students/StudentDetailsModal";
 import DeleteStudentModal from "@/components/teacher/students/DeleteStudentModal";
@@ -47,6 +56,29 @@ export default function StudentList({
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(students.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const paginatedStudents = useMemo(() => {
+    const startIndex = (safePage - 1) * PAGE_SIZE;
+    return students.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [students, safePage]);
+
+  const startItem = students.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const endItem = Math.min(safePage * PAGE_SIZE, students.length);
 
   const isSuperAdmin = displayMode === "superAdmin";
 
@@ -70,55 +102,43 @@ export default function StudentList({
 
   return (
     <div className="space-y-4">
-      {/* Compact total count + Add Student toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-2xs">
-          <Users size={16} className="shrink-0 text-primary" />
-          <span className="text-xs font-medium text-text-muted">
-            {t.studentsPage.studentsFound}:
-          </span>
-          <span className="text-sm font-bold tabular-nums text-primary">
-            {resolvedTotalCount}
-          </span>
+      {/* Search + Add Student toolbar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            size={16}
+            className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+          />
+
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder={t.studentsPage.searchPlaceholder}
+            className="ui-input h-11 w-full rounded-xl pe-4 ps-10 text-sm font-normal text-text-primary placeholder:text-text-muted/75"
+          />
         </div>
 
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
-          className="shrink-0 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-primary-dark"
+          className="ui-btn-primary h-11 shrink-0 whitespace-nowrap rounded-xl px-5 text-sm font-medium"
         >
           {t.studentsPage.addStudent}
         </button>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search
-          size={16}
-          className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-muted"
-        />
-
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder={t.studentsPage.searchPlaceholder}
-          className="w-full rounded-lg border border-border bg-surface py-3 pe-4 ps-10 text-sm outline-none transition focus:border-primary"
-        />
-      </div>
-
       <div className="flex items-center justify-between px-1">
-        {/* <p className="text-xs text-text-muted">
-          {t.studentsPage.showingPrefix} {students.length} {t.common.students}
-        </p> */}
-        <p className="text-xs text-text-muted">{t.studentsPage.scrollHint}</p>
+        <p className="text-xs font-normal text-text-muted">
+          {t.studentsPage.scrollHint}
+        </p>
       </div>
 
       {/* Student Table */}
-      <div className="overflow-hidden rounded-xl bg-surface shadow-sm">
+      <div className="ui-card overflow-hidden rounded-2xl">
         {students.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-sm font-medium">
+            <p className="text-sm font-semibold text-text-primary">
               {t.studentsPage.noStudentsFound}
             </p>
             <p className="mt-1 text-xs text-text-muted">
@@ -127,21 +147,29 @@ export default function StudentList({
           </div>
         ) : (
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[780px] text-start">
-              <thead className="bg-surface-muted">
-                <tr className="text-xs uppercase tracking-wide text-text-muted">
-                  <th className="px-3 py-3">{t.studentsPage.colStudentName}</th>
-                  <th className="px-3 py-3">{t.studentsPage.colFormNo}</th>
-                  <th className="px-3 py-3">{t.studentsPage.colAddress}</th>
-                  <th className="px-3 py-3">{t.studentsPage.colPhone}</th>
-                  <th className="px-4 py-3 text-center">
+            <table className="w-full min-w-[780px] text-left">
+              <thead className="border-b border-border bg-primary/[0.04]">
+                <tr className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+                  <th className="px-4 py-3.5 text-left">
+                    {t.studentsPage.colStudentName}
+                  </th>
+                  <th className="px-3 py-3.5 text-left">
+                    {t.studentsPage.colFormNo}
+                  </th>
+                  <th className="px-3 py-3.5 text-left">
+                    {t.studentsPage.colAddress}
+                  </th>
+                  <th className="px-3 py-3.5 text-left">
+                    {t.studentsPage.colPhone}
+                  </th>
+                  <th className="px-4 py-3.5 text-left">
                     {t.studentsPage.colAction}
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-border">
-                {students.map((student) => (
+              <tbody className="divide-y divide-border/70">
+                {paginatedStudents.map((student) => (
                   <tr
                     key={student.id}
                     onClick={
@@ -149,7 +177,7 @@ export default function StudentList({
                         ? () => setDetailsStudent(student)
                         : undefined
                     }
-                    className={`transition hover:bg-surface-muted/60 ${
+                    className={`transition-colors hover:bg-primary/[0.035] ${
                       isSuperAdmin ? "cursor-pointer" : ""
                     }`}
                   >
@@ -204,7 +232,7 @@ export default function StudentList({
                       className="px-4 py-4"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center justify-start gap-2">
                         <button
                           type="button"
                           onClick={() => setDetailsStudent(student)}
@@ -254,6 +282,53 @@ export default function StudentList({
         )}
       </div>
 
+      {/* Pagination (Students page only) */}
+      {students.length > 0 && (
+        <div className="ui-card flex flex-col items-center justify-between gap-3 rounded-xl px-4 py-3 sm:flex-row">
+          <p className="text-xs font-normal text-text-muted">
+            Showing{" "}
+            <span className="font-medium tabular-nums text-text-primary">
+              {startItem}–{endItem}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium tabular-nums text-text-primary">
+              {students.length}
+            </span>{" "}
+            students
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              disabled={safePage <= 1}
+              aria-label="Previous page"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-45"
+            >
+              <ChevronLeft size={14} />
+              Previous
+            </button>
+
+            <span className="px-2 text-xs font-medium tabular-nums text-text-primary">
+              Page {safePage} of {totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+              disabled={safePage >= totalPages}
+              aria-label="Next page"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-text-secondary transition hover:border-primary/40 hover:text-primary disabled:opacity-45"
+            >
+              Next
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
       <AddStudentModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -269,29 +344,40 @@ export default function StudentList({
         }}
       />
 
+      <AnimatePresence>
       {qrStudent && (
         <StudentQRModal
+          key={`student-qr-${qrStudent.id}`}
           qrToken={qrStudent.qrToken}
           studentName={qrStudent.fullName}
           onClose={() => setQrStudent(null)}
         />
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {detailsStudent && (
         <StudentDetailsModal
+          key={`student-details-${detailsStudent.id}`}
           student={detailsStudent}
           batchName={batchName}
           onClose={() => setDetailsStudent(null)}
         />
       )}
+      </AnimatePresence>
 
-      <DeleteStudentModal
-        student={deletingStudent}
-        onClose={() => {
-          if (!deleting) setDeletingStudent(null);
-        }}
-        onConfirm={handleDeleteStudent}
-      />
+      <AnimatePresence>
+      {deletingStudent && (
+        <DeleteStudentModal
+          key={`delete-student-${deletingStudent.id}`}
+          student={deletingStudent}
+          onClose={() => {
+            if (!deleting) setDeletingStudent(null);
+          }}
+          onConfirm={handleDeleteStudent}
+        />
+      )}
+      </AnimatePresence>
     </div>
   );
 }

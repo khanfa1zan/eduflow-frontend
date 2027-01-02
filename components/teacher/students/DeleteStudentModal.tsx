@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import LoadingButton from "@/components/ui/LoadingButton";
 import type { Student } from "@/components/teacher/students/StudentScreen";
 
@@ -17,6 +19,7 @@ export default function DeleteStudentModal({
 }: DeleteStudentModalProps) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  useScrollLock(Boolean(student));
 
   if (!student) return null;
 
@@ -39,13 +42,15 @@ export default function DeleteStudentModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={() => !deleting && onClose()}
+    <ModalOverlay
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4"
+      backdropClassName="bg-black/60 backdrop-blur-sm"
+      onBackdropClick={() => !deleting && onClose()}
     >
-      <div
-        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
+      <ModalPanel
+        role="alertdialog"
+        ariaLabel="Remove Student"
+        className="ui-elevated w-full max-w-sm rounded-3xl p-6"
       >
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-2xl text-red-600">
           !
@@ -58,7 +63,7 @@ export default function DeleteStudentModal({
           <span className="font-semibold text-text-primary">
             {student.fullName}
           </span>
-          ? Their attendance and fee records will remain preserved.
+          ? Their attendance and course fee records will remain preserved.
         </p>
 
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
@@ -83,7 +88,7 @@ export default function DeleteStudentModal({
             Remove
           </LoadingButton>
         </div>
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

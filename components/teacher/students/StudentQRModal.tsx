@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { useScrollLock } from "@/hooks/useScrollLock";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import StudentQRCode from "@/components/teacher/attendance/StudentQRCode";
 
 interface StudentQRModalProps {
@@ -15,6 +17,7 @@ export default function StudentQRModal({
   onClose,
 }: StudentQRModalProps) {
   const qrRef = useRef<HTMLDivElement>(null);
+  useScrollLock(true);
 
   function downloadQR() {
     const svg = qrRef.current?.querySelector("svg");
@@ -81,14 +84,12 @@ export default function StudentQRModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
+    <ModalOverlay
+      className="fixed inset-0 z-[130] flex items-center justify-center p-4"
+      backdropClassName="bg-black/60 backdrop-blur-sm"
+      onBackdropClick={onClose}
     >
-      <div
-        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <ModalPanel className="ui-elevated w-full max-w-sm rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Student QR Code</h2>
           <button
@@ -124,7 +125,7 @@ export default function StudentQRModal({
             </button>
           </div>
         )}
-      </div>
-    </div>
+      </ModalPanel>
+    </ModalOverlay>
   );
 }

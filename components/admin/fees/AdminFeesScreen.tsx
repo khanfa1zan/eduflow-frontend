@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { apiRequest } from "@/lib/api/api-client";
 import { DashboardSkeleton, LoadingReveal, Skeleton } from "@/components/ui/Skeleton";
+import CustomSelect from "@/components/ui/CustomSelect";
 import { useToast } from "@/providers/ToastProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 
@@ -75,7 +76,7 @@ export default function AdminFeesScreen() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { showToast } = useToast();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   const batchIdParam = searchParams.get("batchId");
   const batchId = batchIdParam ?? null;
@@ -160,7 +161,11 @@ export default function AdminFeesScreen() {
         if (!active) return;
         setStudents([]);
         setOverdueMonths({});
-        setError(err instanceof Error ? err.message : "Failed to load fees.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load course fees.",
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -222,7 +227,10 @@ export default function AdminFeesScreen() {
 
       setSelectedStudent(null);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to mark fees as paid.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Failed to mark course fees as paid.";
       setError(message);
       showToast({ variant: "error", title: t.feesPage.paymentFailedToastTitle, description: message });
       throw err instanceof Error ? err : new Error(message);
@@ -249,27 +257,26 @@ export default function AdminFeesScreen() {
             ) : batches.length === 0 ? (
               <p className="text-sm text-text-muted">{t.common.noActiveBatchesFound}</p>
             ) : (
-              <select
-                defaultValue=""
-                onChange={(e) => {
-                  const id = e.target.value;
+              <CustomSelect
+                value=""
+                placeholder={t.common.selectBatch}
+                onChange={(id) => {
                   if (id) router.replace(`/admin/fees?batchId=${id}`);
                 }}
-                className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-primary"
-              >
-                <option value="" disabled>{t.common.selectBatch}</option>
-                {batches.map((batch) => (
-                  <option key={batch.id} value={batch.id}>
-                    {batch.batchName} · {formatTime(batch.startTime)} – {formatTime(batch.endTime)}
-                  </option>
-                ))}
-              </select>
+                options={batches.map((batch) => ({
+                  value: String(batch.id),
+                  label: `${batch.batchName} · ${formatTime(batch.startTime)} – ${formatTime(batch.endTime)}`,
+                }))}
+                ariaLabel={t.common.selectBatch}
+                className="w-full"
+                triggerClassName="rounded-xl px-4 py-3 text-sm text-text-primary"
+              />
             )}
           </div>
         )}
 
         {batchId && (
-          <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+          <div className="ui-card rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold">Select Month</p>
@@ -335,28 +342,36 @@ export default function AdminFeesScreen() {
         ) : (
           <LoadingReveal>
             {!error && students.length === 0 && (
-              <p className="py-8 text-center text-sm text-text-muted">No fee records found.</p>
+              <p className="py-8 text-center text-sm text-text-muted">
+                No course fee records found.
+              </p>
             )}
             <AdminFeesList students={students} onMarkPaid={setSelectedStudent} />
           </LoadingReveal>
         )
       )}
 
+      <AnimatePresence>
       {selectedStudent && (
         <AdminMarkPaidModal
+          key={`admin-mark-paid-${selectedStudent.id}`}
           student={selectedStudent}
           overdueMonths={overdueMonths[selectedStudent.id] ?? []}
           onClose={() => setSelectedStudent(null)}
           onConfirm={handleConfirmPayment}
         />
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {paymentSuccess && (
         <AdminPaymentSuccessModal
+          key="admin-payment-success"
           {...paymentSuccess}
           onClose={() => setPaymentSuccess(null)}
         />
       )}
+      </AnimatePresence>
     </section>
   );
 }

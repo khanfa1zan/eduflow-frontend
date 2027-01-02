@@ -73,12 +73,10 @@ export default function TeacherLayout({ children }: TeacherLayoutProps) {
   }
   // 
   return (
-    <>
+    <div className="min-h-screen">
       <TeacherHeader teacherName={user.fullName} />
-
-      <main className="fix min-h-screen pb-20 pt-5">{children}</main>
-
+      <main className="fix pb-28 pt-6">{children}</main>
       <TeacherBottomNav />
-    </>
+    </div>
   );
 }

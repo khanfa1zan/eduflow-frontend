@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ModalOverlay, ModalPanel } from "@/components/ui/ModalShell";
 import {
   Calendar,
   FileText,
@@ -17,6 +18,7 @@ import { apiRequest, ApiError } from "@/lib/api/api-client";
 import type { Student } from "@/components/teacher/students/StudentScreen";
 import StudentPhotoAvatar from "@/components/teacher/students/StudentPhotoAvatar";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import { useLanguage } from "@/providers/LanguageProvider";
 
 interface DownloadUrlResponse {
@@ -48,11 +50,11 @@ const INITIAL_DOC_STATE: DocumentState = {
   contentType: "",
 };
 
-function formatDate(dateString: string | undefined, language: string): string {
+function formatDate(dateString: string | undefined): string {
   if (!dateString) return "";
   const parsed = new Date(dateString);
   if (Number.isNaN(parsed.getTime())) return dateString;
-  return parsed.toLocaleDateString(language === "ur" ? "ur-PK" : "en-IN", {
+  return parsed.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -64,8 +66,8 @@ export default function StudentDetailsModal({
   batchName,
   onClose,
 }: StudentDetailsModalProps) {
-  const { language, t } = useLanguage();
-  const shouldReduceMotion = useReducedMotion();
+  const { t } = useLanguage();
+  useScrollLock(Boolean(student));
 
   const [frontDoc, setFrontDoc] = useState<DocumentState>(INITIAL_DOC_STATE);
   const [backDoc, setBackDoc] = useState<DocumentState>(INITIAL_DOC_STATE);
@@ -167,7 +169,7 @@ export default function StudentDetailsModal({
   const resolvedBatch = batchName || fetchedBatchName || t.common.notAvailable;
 
   const admissionDateFormatted = student.createdAt
-    ? formatDate(student.createdAt, language)
+    ? formatDate(student.createdAt)
     : t.studentsPage.notRecorded;
 
   const renderDocumentCard = (title: string, docState: DocumentState) => {
@@ -258,34 +260,15 @@ export default function StudentDetailsModal({
   };
 
   return (
-    <AnimatePresence>
-      <motion.div
+    <>
+      <ModalOverlay
         key={`student-details-${student.id}`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: shouldReduceMotion ? 0.08 : 0.18 }}
-        onClick={onClose}
-        className="fixed inset-0 z-[110] flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="student-details-modal-title"
+        onBackdropClick={onClose}
+        className="fixed inset-0 z-[110] flex items-end justify-center p-0 sm:items-center sm:p-4"
       >
-        <motion.div
-          initial={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: 18, scale: 0.98 }
-          }
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={
-            shouldReduceMotion
-              ? { opacity: 0 }
-              : { opacity: 0, y: 12, scale: 0.98 }
-          }
-          transition={{ duration: shouldReduceMotion ? 0.08 : 0.22 }}
-          onClick={(event) => event.stopPropagation()}
-          className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-2xl"
+        <ModalPanel
+          ariaLabel={t.studentsPage.detailsModalTitle}
+          className="ui-elevated flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border bg-surface px-5 py-4">
@@ -306,7 +289,7 @@ export default function StudentDetailsModal({
           </div>
 
           {/* Scrollable Body */}
-          <div className="flex-1 space-y-5 overflow-y-auto p-5">
+          <div className="flex-1 space-y-5 overflow-y-auto p-5" data-lenis-prevent>
             {/* A. Student Profile Hero */}
             <div className="flex flex-col items-center gap-4 rounded-2xl border border-primary/15 bg-primary-light/35 p-4 text-center sm:flex-row sm:text-start">
               <StudentPhotoAvatar
@@ -429,73 +412,102 @@ export default function StudentDetailsModal({
               {t.common.close}
             </button>
           </div>
-        </motion.div>
+        </ModalPanel>
+      </ModalOverlay>
 
-        {/* Fullscreen Enlarged Aadhaar Image Viewer */}
+      {/* Fullscreen Enlarged Aadhaar Image Viewer */}
+      <AnimatePresence>
         {enlargedDoc && (
-          <div
-            onClick={(event) => {
-              event.stopPropagation();
-              setEnlargedDoc(null);
-            }}
-            className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-black/85 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={enlargedDoc.title}
+          <ModalOverlay
+            key="enlarged-doc-modal"
+            onBackdropClick={() => setEnlargedDoc(null)}
+            backdropClassName="bg-black/85 backdrop-blur-sm"
+            className="fixed inset-0 z-[120] flex flex-col items-center justify-center p-4"
+            ariaLabel={enlargedDoc.title}
           >
-            <div className="mb-3 flex w-full max-w-4xl items-center justify-between text-white">
-              <p className="text-sm font-semibold">
-                {student.fullName} — {enlargedDoc.title}
-              </p>
-              <button
-                type="button"
-                onClick={() => setEnlargedDoc(null)}
-                aria-label={t.common.close}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={enlargedDoc.url}
-              alt={`${student.fullName} — ${enlargedDoc.title}`}
-              onClick={(event) => event.stopPropagation()}
-              className="max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl"
-            />
-          </div>
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, scale: 0.96, y: 10 },
+                visible: {
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                },
+                exit: {
+                  opacity: 0,
+                  scale: 0.96,
+                  y: 8,
+                  transition: { duration: 0.18, ease: "easeIn" },
+                },
+              }}
+              className="relative z-10 flex w-full max-w-4xl flex-col items-center"
+            >
+              <div className="mb-3 flex w-full items-center justify-between text-white">
+                <p className="text-sm font-semibold">
+                  {student.fullName} — {enlargedDoc.title}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEnlargedDoc(null)}
+                  aria-label={t.common.close}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={enlargedDoc.url}
+                alt={`${student.fullName} — ${enlargedDoc.title}`}
+                onClick={(event) => event.stopPropagation()}
+                className="max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl"
+              />
+            </motion.div>
+          </ModalOverlay>
         )}
+      </AnimatePresence>
 
-        {/* Fullscreen Profile Photo Viewer */}
+      {/* Fullscreen Profile Photo Viewer */}
+      <AnimatePresence>
         {enlargedPhoto && (
-          <div
-            onClick={(event) => {
-              event.stopPropagation();
-              setEnlargedPhoto(null);
-            }}
-            className="fixed inset-0 z-[130] flex items-center justify-center bg-black/90 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={student.fullName}
+          <ModalOverlay
+            key="enlarged-photo-modal"
+            onBackdropClick={() => setEnlargedPhoto(null)}
+            backdropClassName="bg-black/90 backdrop-blur-sm"
+            className="fixed inset-0 z-[130] flex items-center justify-center p-4"
+            ariaLabel={student.fullName}
           >
             <button
               type="button"
               onClick={() => setEnlargedPhoto(null)}
               aria-label={t.common.close}
-              className="absolute end-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              className="fixed end-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
             >
               <X size={18} />
             </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <motion.img
+              variants={{
+                hidden: { opacity: 0, scale: 0.96 },
+                visible: {
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                },
+                exit: {
+                  opacity: 0,
+                  scale: 0.96,
+                  transition: { duration: 0.18, ease: "easeIn" },
+                },
+              }}
               src={enlargedPhoto}
               alt={student.fullName}
               onClick={(event) => event.stopPropagation()}
-              className="max-h-[85dvh] max-w-[85dvw] rounded-2xl object-contain shadow-2xl"
+              className="relative z-10 max-h-[85dvh] max-w-[85dvw] rounded-2xl object-contain shadow-2xl"
             />
-          </div>
+          </ModalOverlay>
         )}
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </>
   );
 }

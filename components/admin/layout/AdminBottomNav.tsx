@@ -68,18 +68,12 @@ export default function AdminBottomNav() {
         {showMessage && (
           <motion.div
             initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 12, scale: 0.95 }
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, y: 8, scale: 0.95 }
-            }
-            transition={{ duration: shouldReduceMotion ? 0.1 : 0.2 }}
-            className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#0A452E] px-4 py-3 text-sm font-medium text-white shadow-xl md:px-5"
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={{ duration: shouldReduceMotion ? 0.08 : 0.16 }}
+            className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#101915] px-4 py-2.5 text-xs font-medium text-white shadow-lg"
             role="status"
             aria-live="polite"
           >
@@ -88,8 +82,11 @@ export default function AdminBottomNav() {
         )}
       </AnimatePresence>
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] backdrop-blur-xl">
-        <div className="fix grid grid-cols-5 py-2">
+      <nav
+        aria-label="Primary navigation"
+        className="ui-bottom-nav fixed inset-x-0 bottom-0 z-50 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="fix grid grid-cols-5">
           {navItems.map((item) => {
             const disabled = item.requiresBatch && !hasBatch;
             const isActive = pathname === item.href;
@@ -101,35 +98,28 @@ export default function AdminBottomNav() {
                 {isActive && !disabled && (
                   <motion.span
                     layoutId="admin-nav-indicator"
-                    className="absolute -top-2 h-[3px] w-9 rounded-full bg-primary"
+                    className="absolute inset-x-4 top-0 h-[2px] rounded-b-full bg-primary sm:inset-x-8"
                     transition={
                       shouldReduceMotion
                         ? { duration: 0 }
-                        : { type: "spring", stiffness: 380, damping: 30 }
+                        : { type: "spring", stiffness: 460, damping: 36 }
                     }
                   />
                 )}
 
-                <motion.span
-                  whileTap={
-                    !disabled && !shouldReduceMotion
-                      ? { scale: 0.88 }
-                      : undefined
-                  }
-                  className="flex flex-col items-center gap-1"
-                >
-                  <Icon size={21} strokeWidth={isActive ? 2.4 : 1.8} />
-                  <span>{item.label}</span>
-                </motion.span>
+                <Icon size={19} strokeWidth={isActive ? 2.2 : 1.75} />
+                <span className="max-w-full truncate px-1 text-[10px] font-medium sm:text-[11px]">
+                  {item.label}
+                </span>
               </>
             );
 
-            const className = `relative flex flex-col items-center gap-1 rounded-lg py-1 text-[10px] font-medium transition-colors duration-200 ${
+            const className = `relative flex flex-col items-center justify-center gap-1 py-2.5 transition-colors ${
               disabled
-                ? "cursor-not-allowed text-gray-400 opacity-50"
+                ? "text-text-muted/40"
                 : isActive
                   ? "text-primary"
-                  : "text-text-muted hover:text-primary"
+                  : "text-text-muted hover:text-text-primary"
             }`;
 
             if (disabled) {

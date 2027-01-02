@@ -78,12 +78,7 @@ export default function AttendanceDatePicker({
     const vh = window.innerHeight;
     const width = Math.min(DESKTOP_WIDTH, vw - VIEWPORT_PADDING * 2);
 
-    const isRtl =
-      document.documentElement.dir === "rtl" ||
-      getComputedStyle(triggerRef.current).direction === "rtl";
-
-    const alignRight =
-      (align === "end" && !isRtl) || (align === "start" && isRtl);
+    const alignRight = align === "end";
 
     let left = alignRight ? rect.right - width : rect.left;
     const maxLeft = Math.max(VIEWPORT_PADDING, vw - width - VIEWPORT_PADDING);
@@ -230,14 +225,14 @@ export default function AttendanceDatePicker({
             left: `${popupCoords.left}px`,
             width: `${popupCoords.width}px`,
           }}
-          className="fixed z-[120] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 shadow-xl"
+          className="ui-elevated fixed z-[120] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl p-3"
         >
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => stepMonth(-1)}
               aria-label="Previous month"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface-muted rtl:rotate-180"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface-muted"
             >
               <ChevronLeft size={16} />
             </button>
@@ -250,7 +245,7 @@ export default function AttendanceDatePicker({
               type="button"
               onClick={() => stepMonth(1)}
               aria-label="Next month"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface-muted rtl:rotate-180"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface-muted"
             >
               <ChevronRight size={16} />
             </button>
